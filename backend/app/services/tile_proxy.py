@@ -14,7 +14,9 @@ same tile over and over.
 """
 
 import logging
+import re
 from collections import OrderedDict
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -40,6 +42,25 @@ _RASTER = frozenset({"image/png", "image/jpeg", "image/webp"})
 
 _cache: OrderedDict[tuple[int, int, int], tuple[bytes, str]] = OrderedDict()
 
+_PLACEHOLDER_RE = re.compile(r"{([^{}]+)}")
+
+
+def _tile_url_from_template(template: str, z: int, x: int, y: int) -> str:
+    """Build a tile URL from a trusted template, allowing only z/x/y path placeholders."""
+    parts = urlsplit(template)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise ValueError("Tile URL template must include http(s) scheme and host")
+    if parts.query or parts.fragment:
+        raise ValueError("Tile URL template must not include query or fragment")
+
+    placeholders = set(_PLACEHOLDER_RE.findall(parts.path))
+    if placeholders - {"z", "x", "y"}:
+        raise ValueError("Tile URL template contains unsupported placeholders")
+    if not {"z", "x", "y"}.issubset(placeholders):
+        raise ValueError("Tile URL template must include {z}, {x}, and {y} in path")
+
+    return template.replace("{z}", str(z)).replace("{x}", str(x)).replace("{y}", str(y))
+
 
 async def tile(z: int, x: int, y: int) -> tuple[bytes, str]:
     """One map tile and its media type, from the cache or the deployment's tile server.
@@ -58,7 +79,11 @@ async def tile(z: int, x: int, y: int) -> tuple[bytes, str]:
     if kept is not None:
         _cache.move_to_end(key)
         return kept
-    url = tiles.url.replace("{z}", str(z)).replace("{x}", str(x)).replace("{y}", str(y))
+    try:
+        url = _tile_url_from_template(tiles.url, z, x, y)
+    except ValueError as failed:
+        logger.warning("map_tile_template_invalid", extra={"server": tiles.name})
+        raise ExternalServiceError(message="The map tile server is misconfigured") from failed
     try:
         async with httpx.AsyncClient(
             timeout=TILE_TIMEOUT_SECONDS, headers={"User-Agent": USER_AGENT}
