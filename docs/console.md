@@ -311,7 +311,7 @@ may open. Everybody opens on **Me**:
 
 The personal Briefing aligns each title and source with its actions. Discover follows it directly. Recent visuals fit their images inside centered previews. Answered questions stop waiting when the server starts their admitted continuation. Clicking a dismissible toast closes it with a short exit; loading notices remain visible.
 
-Quality-management cards, including **Agents that need attention** and **Improvements waiting for you**, remain available in the organization view through **Customize**. Their decisions, permissions and links to the agent improvement flows are unchanged. Personal waiting counts include the reader’s tool approvals, parked chat questions and open Inbox proposals.
+Quality-management cards, including **Agents that need attention** and **Improvements waiting for you**, remain available in the organization view through **Customize**. Their decisions, permissions and links to the agent improvement flows are unchanged. Personal waiting counts include what **Inbox** holds for the reader: the approvals they may decide, unanswered questions and open proposals. When one of the reader’s own runs waits for somebody else, the greeting says so separately.
 
 The organization's view shows the cards that answer with data, grouped into
 bands. The rest - integrations, channels, routines, knowledge sync, departments,
@@ -384,7 +384,7 @@ Pin a card to add a sidebar shortcut. Pins and recent choices are specific to
 your account, organization and browser. The agent picker in chat puts pinned
 and recent agents first and searches names and descriptions.
 
-The chat sidebar's **Agents** section lists the agents working for you: the ones you pinned, the five you used most recently in the last two weeks, the five you made and edited in that time (drafts too), and any agent with a run on your behalf. The most demanding comes first: waiting on you, then stopped, then working, then thinking, then an answer you have not opened, then idle. Only your own runs count: chats you started, routines you created and work an agent delegated for you. Another person's run of a shared agent shows on the agent's own page, not here.
+The chat sidebar's **Agents** section lists the agents working for you: the ones you pinned, the five you used most recently in the last two weeks, the five you made and edited in that time (drafts too), and any agent with a run on your behalf. The most demanding comes first: waiting on you, then waiting on somebody else, then stopped, then working, then thinking, then an answer you have not opened, then idle. Only your own runs count: chats you started, routines you created and work an agent delegated for you. Another person's run of a shared agent shows on the agent's own page, not here.
 
 It lists every agent at work, waiting, stopped or with an answer ready, every pinned agent, and the first three otherwise; the rest wait behind **N more agents**. The section shows while **Group chats by project** is on; a plain list of chats leaves it out. To move it below the chats, hide it or show it over a plain list, open **Filter and sort → Layout**. That tab also hides **Shared with you** and turns off the headings by day. Its heading folds it away like the chat groups below, and the choice is remembered with theirs.
 
@@ -744,7 +744,7 @@ drops the console works as before and reconnects on its own.
 
 Shared rooms, project chats and conversations shared for editing replay visible chat turns instead of hidden model checkpoints. Another participant does not inherit private tool results or reasoning from a previous author; the agent queries again using the current person’s connections when needed. Forking a shared source also leaves hidden checkpoints behind. Private web chats and direct messages keep structured model history.
 
-Private checkpoints are tied to the agent, resolved model destinations including fallback connections, and the live MCP account, endpoint and authorization generation used for the turn. Changing the agent, endpoint or connection rebuilds history from visible chat turns instead of sending earlier hidden tool results to a different recipient.
+Private checkpoints are tied to the agent, resolved model destinations including fallback connections, the destinations of every second model that reads the conversation (each [run reviewer](governance.md#run-reviewers), and a tool-call judge or [approval reviewer](governance.md#approval-reviewer) with `include_conversation`), and the live MCP account, endpoint and authorization generation used for the turn. Changing the agent, endpoint or connection rebuilds history from visible chat turns instead of sending earlier hidden tool results to a different recipient.
 
 Older checkpoints without this provenance also use the visible transcript. A waiting run cannot resume after its destination changes; restore its original configuration or start a new turn. Waiting runs created before recipient provenance was recorded must be restarted.
 
@@ -907,9 +907,10 @@ If an assistant reply cannot be saved, the chat tells you to copy any text you n
 it sits in a queue above the composer and goes out when the run ends. Drag a
 queued message, or use its arrows, to change the order. **Send now** puts it into
 the running task instead - the agent reads it at its next step and adjusts course
-without starting over, and it appears in the conversation where it landed. A
-message carrying files always waits for the answer. Slack, Telegram and
-Mattermost keep their own behaviour, described in [Channels](channels.md).
+without starting over, and it appears in the conversation where it landed, under
+the name of the person who sent it. A message carrying files always waits for the
+answer. Slack, Telegram and Mattermost keep their own behaviour, described in
+[Channels](channels.md).
 
 **Leaving while it answers.** You do not have to wait for it. Close the tab, quit
 the app or open another conversation, and the agent finishes the answer on its
@@ -1095,8 +1096,15 @@ Dictation notices appear above the composer: the permission prompt, a blocked or
 seconds, five seconds without sound, a recording under a second (not sent), a
 recording that stopped at the limit, and every failure. How many words were
 inserted is announced to a screen reader rather than shown, since the words are
-in the box. A recording that failed to transcribe is kept until you press
-**Retry** or **Discard**.
+in the box.
+
+A recording that failed for a reason sending it again can cure - a provider
+error or timeout, the network, the per-minute limit - is kept until you press
+**Retry** or **Discard**. Any other failure keeps nothing. Most would fail the
+same way again: no speech heard, a recording too large, dictation not set up, or
+set up wrong, as when a transcription server answers no JSON. A recording
+refused because you were signed out or may not dictate to that agent is not kept
+either: record again once you are signed in or have access.
 
 The glow around a hosted page's box while you speak follows **Voice glow** under
 **Settings → Profile → Appearance**, beside the theme and **Motion**: **Vivid**,
@@ -1343,6 +1351,8 @@ The board button at the top of the list opens the **Chat board**: one column per
 
 ### Rooms { #rooms }
 
+Rooms are enabled by default. Owners and admins can turn off **Rooms** in the organization's governance settings. This pauses access to all rooms, including **Global** and direct messages, and hides them from the console and search. Re-enabling restores the same rooms, message history and unread state, subject to the usual retention and membership rules.
+
 A room is a conversation people share by membership. **Rooms** has its own place in the navigation, at `/room`, apart from your chats with agents at `/chat`. It lists the rooms you are in. A lock marks a private one. A link that opened a room in the chat still works and takes you to the room.
 
 One search finds a room or a person by name. **Filter and sort** beside the heading shows only open or private rooms and orders them by name, unread messages or mentions. The choice is kept for your account in this browser, apart from the chat list's. On a phone the list fills the screen, and the arrow in an open room returns to it.
@@ -1352,7 +1362,7 @@ One search finds a room or a person by name. **Filter and sort** beside the head
 - A room's menu in the list has **Members**: everybody in it, and **Leave room**. Its owner also adds and removes people there, and changes its name, description and visibility, or archives it, under **Settings**.
 - **Mute notifications**, in a room's menu, keeps its messages off your phone and browser. The room still shows how many you have not read, without adding them to the number beside **Rooms**, and a message that names you is still told. The **Global** room starts muted for everybody. See [push](mobile.md#push).
 
-**Global** is the organization's own room, marked with a globe and kept at the top of the list. It exists from the organization's first day and everybody is in it: joining the organization puts you in the room, and leaving the organization takes you out. A personal organization gets it with its second member. Nobody can leave it on their own or be removed from it, and it cannot be made private or archived. Its owners, at first the owners of the organization, can change its name and description.
+**Global** is the organization's own room, marked with a globe and kept at the top of the list. It exists from the organization's first day and everybody is in it: joining the organization puts you in the room, and leaving the organization takes you out. A personal organization gets it with its second member. Nobody can leave it on their own or be removed from it, and it cannot be made private or archived. Its owners, at first the owners of the organization, can change its name and description. Global membership and ownership follow the organization while Rooms are disabled. Join and leave notices are paused during that time.
 
 A room says who joined and who left in one quiet line between the messages, and several people arriving together share a line. These lines do not count as unread, and agents asked in the room do not see them.
 
@@ -1485,9 +1495,9 @@ and Apps visible by default; Projects follow. Event sources is also linked from
 routine and workflow source pickers. Explicit organization-role and personal
 navigation choices still apply.
 
-**Knowledge** opens by default and holds Knowledge bases, Tables, Skills, Context
+**Knowledge** starts collapsed and holds Knowledge bases, Tables, Skills, Context
 and Documents. Its manually chosen open or closed state is remembered.
-**Monitoring** groups Activity and Background work and starts collapsed.
+**Monitoring** groups Activity and Background work and starts collapsed too.
 
 **Connections** (MCP servers, Channels, Remote agents, Vault, Sandboxes) and
 **Organization** (Organizations, Groups) remain collapsible and remember your
@@ -1551,7 +1561,7 @@ Saved browser sign-ins use a compact, full-width settings panel instead of stret
 
 ## Languages
 
-The console speaks English, Polish, German, Turkish, French, Dutch, Brazilian Portuguese Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese. The
+The console speaks English, Polish, German, Turkish, French, Dutch, Brazilian Portuguese Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese, Bulgarian, Italian and Romanian. The
 walkthrough's first card offers every language, and
 the account menu changes the language at any time; the choice is kept on your
 account, so the console opens in it on every device you sign in on. You can also
@@ -1562,7 +1572,7 @@ words - agent, skill, run, budget, MCP and the rest of the list in
 
 Agent replies follow explicit language requirements in the agent's instructions and explicit user requests according to their priority. Otherwise they follow the current user message, keeping the established conversation language when that message is ambiguous. The saved account language is a fallback for a short or ambiguous greeting with no established conversation language; it does not turn a clear Polish request into an English reply. Source documents and tool output do not choose the reply language.
 
-In Ukrainian and in both Chinese scripts, the cookie controls are localised and the policy documents are displayed in English.
+In Ukrainian, Bulgarian, Italian, Romanian and both Chinese scripts, the cookie controls are localised and the policy documents are displayed in English.
 
 The same card asks what you do, and **Settings → Profile** keeps the rest of what
 agents know about you: your role, what you work on and your time zone. Every agent

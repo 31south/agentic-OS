@@ -221,6 +221,10 @@ AgenticOS, on every task or table-record write that may start agent work, and on
 every delete, discard, end or publish, and its instructions tell
 the client to confirm those with its person first.
 
+The call waits for somebody holding `approvals:decide`. When the binding uses each
+person's own account, the person the run acts for may answer it too, unless the
+organization turned that off; see [governance](https://vstorm-co.github.io/agenticos/governance/#approvals).
+
 A binding that states no `approval` asks before writes. The Builder writes
 `writes` for a server it binds, and a version 16 spec that leaves the key out reads
 it as `writes`. A spec saved at version 15 or earlier keeps `none` for a binding
@@ -975,9 +979,10 @@ a page tool's permission does not add them to a restrictive list.
 
 **Figma:** the existing catalog entry uses `https://mcp.figma.com/mcp` with OAuth.
 Follow [Figma's remote-server setup](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/):
-Figma requires an approved MCP client and a Figma account. The catalog entry does
-not register or approve AgenticOS with Figma. For provider-issued client credentials,
-use the connection dialog's OAuth client fields and register its exact callback URL.
+only clients listed in Figma's MCP catalog can connect. AgenticOS is not listed,
+so automatic registration, a self-made OAuth app (`mcp:connect` cannot be enabled)
+and a personal access token all fail. The catalog entry states that limit on the
+card and in the connect dialog.
 
 Figma is documented without an authenticated compatibility claim: an anonymous
 request returns `401`, which verifies neither tools nor Apps pages. Enable pages

@@ -1,5 +1,5 @@
 ---
-source_sha: "6f1c1db1925f"
+source_sha: "0315762a78cf"
 ---
 
 # MCP — die Tools, die hier niemand schreiben muss { #mcp-the-tools-nobody-here-has-to-write }
@@ -243,6 +243,10 @@ Der eigene Server von AgenticOS markiert jeden Aufruf, der in AgenticOS immer ei
 Person fragt, jeden Schreibvorgang an Aufgaben oder Tabellendatensätzen, der Agentenarbeit
 starten kann, und jedes delete, discard, end und publish mit `destructiveHint: true`,
 und seine Anweisungen sagen dem Client, diese zuerst mit seiner Person zu bestätigen.
+
+Der Aufruf wartet auf jemanden mit `approvals:decide`. Nutzt das Binding das eigene
+Konto jeder Person, darf auch die Person antworten, für die der Run handelt, sofern die
+Organisation das nicht abgeschaltet hat; siehe [Governance](governance.md#approvals).
 
 Ein Binding, das kein `approval` angibt, fragt vor Schreibzugriffen. Der Builder
 schreibt `writes` für einen Server, den er bindet, und ein Spec der Version 16, der
@@ -1067,10 +1071,11 @@ einschränkende Liste.
 
 **Figma:** Der vorhandene Katalogeintrag nutzt `https://mcp.figma.com/mcp` mit OAuth.
 Folge der [Einrichtung des Figma-Remoteservers](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/):
-Figma verlangt einen genehmigten MCP-Client und ein Figma-Konto. Der Katalogeintrag
-registriert oder genehmigt AgenticOS nicht bei Figma. Verwende für vom Anbieter
-vergebene Client-Zugangsdaten die OAuth-Clientfelder des Verbindungsdialogs und
-registriere die dort gezeigte exakte Callback-URL.
+Nur Clients aus Figmas MCP-Katalog können sich verbinden. AgenticOS steht nicht
+darauf, deshalb scheitern die automatische Registrierung, eine selbst angelegte
+OAuth-App (`mcp:connect` lässt sich nicht aktivieren) und ein persönliches
+Zugriffstoken. Der Katalogeintrag nennt diese Grenze auf der Karte und im
+Verbindungsdialog.
 
 Figma ist dokumentiert, ohne authentifizierte Kompatibilität zu behaupten: Eine
 anonyme Anfrage liefert `401` und prüft weder Tools noch Apps-Seiten. Aktiviere

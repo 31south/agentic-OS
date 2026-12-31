@@ -41,6 +41,7 @@ KEYWORDS = ("tenant", "permission", "budget", "approval", "secret", "plaintext")
 # honest by `TestNoStaleExemptions`, which fails if an entry no longer exists or
 # no longer matches the net.
 EXEMPT: dict[str, str] = {
+    "tests/test_audio_duration.py::test_an_ogg_of_more_pages_than_the_budget_is_unknown": "a limit on how many container elements are read, not spend enforcement",
     "tests/test_history_shelf.py::TestRecovery::test_resends_stop_once_the_process_spent_its_budget": "a per-process cap on resends, not spend enforcement",
     "tests/test_history_shelf.py::TestRecovery::test_the_budget_frees_up_as_the_window_moves": "a per-process cap on resends, not spend enforcement",
     "tests/test_agent_runner.py::test_a_poll_asked_after_an_approval_hangs_on_the_saved_answer": "which message a poll belongs to after a resume, not a refusal",
@@ -162,6 +163,7 @@ EXEMPT: dict[str, str] = {
     "tests/integration/test_channel_prompts.py::test_an_approval_prompt_must_name_its_approval": "a table check constraint on a prompt row, no refusal of a caller",
     "tests/test_ask_user.py::test_a_parked_question_s_step_waits_for_an_answer_and_any_other_for_approval": "the stored step status a parked call reads, no refusal",
     "tests/test_channel_prompts.py::TestOffering::test_each_approval_and_each_question_is_its_own_message": "what a chat is offered, display, no refusal",
+    "tests/test_channel_prompts.py::TestOffering::test_an_offered_approval_says_what_the_tool_said_about_its_call": "the sentence a chat's approval card shows, display, no refusal",
     "tests/test_discord_adapter.py::TestPrompts::test_an_approval_is_buttons_and_a_press_takes_them_off": "how a prompt is drawn and cleared on Discord, display, no refusal",
     "tests/test_agent_runner.py::TestParkedQuestions::test_a_question_parked_beside_an_approval_is_declined_when_it_resumes": "a question's resume answer beside an approval, no refusal",
     "tests/test_agent_runner.py::TestParkedQuestions::test_a_question_declined_beside_an_approval_is_recorded_as_declined": "a declined question recorded beside an approval, no refusal",

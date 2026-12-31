@@ -1,5 +1,5 @@
 ---
-source_sha: "7279347f9a3f"
+source_sha: "b583d76cdc09"
 ---
 
 # Governance { #governance }
@@ -230,6 +230,38 @@ ale nie do nowej godziny.
     zaparkował, wracał z `6 + 6 = 12` przy pierwszym żądaniu do modelu i dostawał
     odmowę, mając $4 zapasu, mówiąc swojemu właścicielowi, że osiągnął limit,
     którego wykorzystał w 60%. Limit organizacji dubluje się identycznie.
+
+W obrębie jednego runa pomocnicze wywołania modelu, które capability wykonuje
+wspólną ścieżką platformy, są sprawdzane tak samo:
+
+- sędzia wywołań narzędzi, pytany raz na każde wywołanie;
+- recenzent zatwierdzeń i recenzent runa;
+- sprawdzenie ukończenia i przypomnienie systemowe;
+- streszczenie wyniku narzędzia i streszczenie kompakcji;
+- rozwinięcie zapytania i wnioskowanie filtrów w wyszukiwaniu wiedzy.
+
+Równoległe trzymają swój szacowany koszt, dopóki się nie zakończą. Blisko limitu
+czekają na swoją kolej, więc sąsiednie wywołania narzędzi przekraczają go łącznie
+najwyżej o jedno żądanie, a nie o jedno każde.
+
+Wywołanie, które czeka na miejsce dłużej niż timeout swojego żądania, zostaje
+pominięte, tak jak przy wyczerpanym budżecie.
+
+Narzędzia do obrazów, wideo i mowy oraz sesja agenta programistycznego w
+sandboxie trzymają swój koszt tak samo, ale nigdy nie czekają: działają minutami,
+więc blisko limitu takie wywołanie, które nie mieści się obok trwających, jest od
+razu odrzucane. Klip wideo albo mowy trzyma swoją cenę, znaną przed jego
+powstaniem; obraz i sesja programistyczna trzymają największe żądanie
+zaksięgowane dotąd w runie.
+
+Przeglądarka przegląda jedną stronę naraz i sprawdza każdy krok, zanim go wyśle.
+Zdalny agent A2A i agent programistyczny na własnym komputerze osoby płacą z
+własnych kont, nie z runu: księgują wpis bez ceny, który oznacza koszt runu jako
+dolną granicę, i nie wydają niczego, co liczy limit. Taki wpis nie
+blokuje następnego wycenionego żądania agenta: to żądanie nadal można sprawdzić
+względem wydatków, które limit liczy. Lokalny agent działający na kluczu z vaulta
+organizacji już się liczy: nikt nie wie, ile kosztował, więc następne żądanie pod
+limitem w dolarach zostaje odrzucone.
 
 Bramka jest twardym stopem dla runa, który _widzi_ wydatki, a własny koszt runa
 ląduje w jego wierszu dopiero wtedy, gdy run się kończy.
@@ -708,17 +740,37 @@ bo model proaktywności nie ma własnych guardraili:
   odmowa wejściowego guardraila, która nie zostawiła odpowiedzi, pozostaje poza
   odczytem. Tura mówiona nie zapisuje modelu, więc jest pomijana, gdy nie ma już
   jej runu.
+- To, co rutyna napisała we wspólnej historii, nie jest prośbą danej osoby, więc
+  jest pomijane i tam, i w czacie, który powstał jako fork tej historii. To, co
+  osoba sama dopisze w takim czacie, jest czytane. Trzy rodzaje czatów nadal
+  uchodzą za własne czaty osoby
+  ([#4537](https://github.com/vstorm-co/agenticos/issues/4537)): czat, który
+  rutyna otworzyła dla jednego uruchomienia albo który otwarto kluczem API, po
+  usunięciu jego runu; fork takiego czatu od razu; oraz fork wspólnej historii po
+  jej usunięciu.
 
-Prompty rutyn przechodzą sprawdzenie według przypiętej wersji agenta, wersji
-nazwanego środowiska lub bieżącej wersji agenta, zgodnie z konfiguracją rutyny.
-Brak celu lub nieczytelna specyfikacja oznacza pominięcie rutyny. Pomijana jest
-też rutyna, której ostatnie uruchomienie zostało odrzucone. Rutyna uruchomiona
-wcześniej, której ostatni run usunęła retencja, również jest pomijana: nieznany
-wynik nie może wycofać odmowy.
+Zadanie czyta też rutyny, które dana osoba widzi: własne i cudze. Każdy prompt
+sprawdza według przypiętej wersji agenta, wersji nazwanego środowiska lub
+bieżącej wersji agenta, zgodnie z konfiguracją rutyny.
 
-Prompt zredagowany przez guardrail przechodzi, a zadanie czyta go tak, jak jest
-zapisany, bez redakcji
-([#2655](https://github.com/vstorm-co/agenticos/issues/2655)).
+Gdy prompt nie przejdzie, zadanie dostaje rutynę bez niego. Nazwa i harmonogram
+albo zdarzenie zostają, żeby zadanie nie proponowało tej samej rutyny drugi raz.
+Prompt jest też pomijany, gdy brakuje celu, gdy spec jest nieczytelny albo gdy
+ostatnie uruchomienie rutyny zostało odrzucone, a także gdy ostatni run uruchomionej
+już rutyny usunęła retencja: nieznany wynik nie może wycofać odmowy.
+
+Tak samo sprawdzane jest [zadanie](virtual-tables.md#durable-tasks), w którym wskazano
+agenta: według tej wersji agenta, która ostatnio je dostała, a gdy nie ma po tym śladu,
+według bieżącej. Gdy treść nie przejdzie, nocny przegląd dostaje stan i terminy bez
+tytułu i opisu, a znalezisko o zadaniu w Inboxie bez tytułu. Tak samo jest, gdy agent
+został usunięty albo nigdy nie był opublikowany. Znalezisko o usuniętym zadaniu
+zachowuje tytuł tylko wtedy, gdy został ślad, że agent to zadanie przyjął.
+
+To, co guardrail redaguje w wiadomości z czatu, w prompcie rutyny albo w takim
+zadaniu, jest zredagowane także dla nocnego przeglądu, a więc i w cytatach, które
+zapisuje on przy propozycji. Wiadomość sprzed wersji 1.74.0 nie ma zredagowanej
+kopii: w czacie, który powstał jako fork, i wtedy, gdy retencja usunęła jej run,
+przegląd czyta ją tak, jak jest zapisana.
 
 Ponadto runy z własnej inicjatywy każdej osoby w miesiącu kalendarzowym ogranicza
 **limit pracy z własnej inicjatywy** organizacji - domyślnie 1 $, ustawiany na tej
@@ -1037,7 +1089,7 @@ miesiącu i ostatnimi wykonaniami.
 | `daily_briefing` | Nocne spojrzenie na tydzień każdej osoby i zbudowany z niego briefing | W zakładce Proaktywność: ten sam model i limit, tutaj tylko do odczytu |
 | `memory_maintenance` | Czyta zakończoną dopuszczoną turę raz i zapisuje trwałe fakty, preferencje i decyzje jako [claimy](reference/capabilities.md#memory-claims) | Tutaj: przełącznik, model i własny budżet miesięczny |
 
-Daily briefing czyta aktualną pamięć profilu i pamięć danej osoby z domyślnym agentem oraz starsze notatki. Propozycje rutyn i agentów wymagają dowodów z osobnych wątków lub dni i są porównywane z wcześniejszymi sugestiami oraz istniejącymi rutynami. Memory maintenance porównuje aktualne wpisy w zakresie rozmowy i wymaga cytatu z wypowiedzi użytkownika przed zapisem.
+Daily briefing czyta aktualną pamięć profilu i pamięć danej osoby z domyślnym agentem oraz starsze notatki. Propozycje rutyn i agentów wymagają dowodów z osobnych wątków lub dni i są porównywane z wcześniejszymi sugestiami oraz istniejącymi rutynami. Memory maintenance porównuje aktualne wpisy w zakresie rozmowy i wymaga cytatu z wypowiedzi użytkownika przed zapisem. Wiadomość danej osoby czyta tak, jak zostawił ją wejściowy [guardrail](reference/capabilities.md#guardrails) agenta, do którego ją wysłano, a pomija tę, którą guardrail odrzucił.
 
 Utrzymanie pamięci nie wymaga startowego agenta AgenticOS. Przebieg zachowuje agenta źródłowego jako referencję zapisu i jest rozliczany jako `memory_maintenance`; wykonują się wyłącznie platformowe instrukcje ekstrakcji na modelu wybranym dla roli. Usunięcie lub wycofanie publikacji agenta startowego nie wyłącza ekstrakcji innych opublikowanych agentów.
 
@@ -1116,6 +1168,14 @@ eksporcie ocen dla administratora aplikacji.
 
 Pokazywany komentarz pochodzi z oceny **negatywnej**, nigdy z pozytywnej, i jest
 najnowszy, gdy tura ściągnęła więcej niż jeden sprzeciw.
+
+**Każde pytanie ma podpis osoby, która je zadała**, z tych samych danych co
+**Asked by** na liście runów: członka organizacji, konto z kanału z dopiskiem, że
+nikt go nie zweryfikował, albo anonimowego uczestnika. „You” stoi tylko nad własnymi
+pytaniami czytającego. Odczyt z `for_model=true` pomija te nazwy, bo na koncie w
+kanale każdy może wpisać dowolną nazwę. Kto nie ma `members:view`, nie widzi nazw
+innych członków: nad takim pytaniem stoi „Prompt”, a przy reakcji widać, ile osób
+ją zostawiło, a z nazwy tylko czytającego.
 
 ### Co pokazują agregaty na dashboardzie { #what-the-dashboards-aggregates-show }
 
@@ -1247,8 +1307,9 @@ to zapis tego, co zostało rozstrzygnięte, i niesie nazwisko decydenta oraz jeg
 notatkę, bo sam UUID nie jest śladem odpowiedzialności. Na rozstrzygniętym
 wierszu celowo nie ma żadnych kontrolek.
 
-Wywołujący bez `approvals:decide` widzi tylko własne wywołania platformy, które
-pytają za każdym razem i nadal czekają, gdy jest zalogowany jako on sam; `status`
+Wywołujący bez `approvals:decide` widzi tylko czekające wywołania, na które może
+odpowiedzieć jako osoba runu, zalogowany jako on sam: swoje wywołania platformy,
+które pytają za każdym razem, i wywołania przez własne konto MCP; `status`
 tego nie poszerza. Tak dociera do swojej osoby wywołanie z rutyny, które nie
 powstało w żadnej rozmowie.
 
@@ -1563,6 +1624,11 @@ zostaną wykonane, i księgowane na runie po cenie modelu recenzenta. Wywołanie
 odrzucone z powodu budżetu jest pomijane, a recenzent, który zawiedzie, jest
 logowany; żadne z nich nie przerywa runu. Agent bez recenzenta nie wykonuje
 dodatkowych wywołań modelu.
+
+Model recenzenta dostaje rozmowę, więc jego cele wiążą
+[prywatną historię](console.md#chat) runu tak jak model agenta: przeniesienie
+jego profilu na inny endpoint, połączenie albo fallback odtwarza następną turę z
+widocznego czatu, a oczekujący run trzeba uruchomić od nowa.
 
 ### Tryb kodu { #code-mode }
 
@@ -1891,7 +1957,10 @@ Pięć właściwości, które warto znać:
   z komunikatem mówiącym, co zmienić. Zatrzymuje się agent, którego operator
   poprosił o zatwierdzenie, o które nigdy nikogo nie proszono.
 - **Zaparkowane wywołanie może nazwać to, co oznaczają jego id.** Narzędzie może
-  opisać własne wywołanie: zapisy do tabel podają nazwę tabeli. Rekord nigdy nie jest nazywany, bo etykieta rekordu
+  opisać własne wywołanie: zapisy do tabel podają nazwę tabeli, a wysyłka z HTTP files podaje
+  nazwę pliku i adres, na który wysyłają go ustawienia agenta, na przykład „Send report.pdf to
+  https://files.example.com/upload”. Wiadomość w komunikatorze i powiadomienie aplikacji na
+  komputer podają to samo. Rekord nigdy nie jest nazywany, bo etykieta rekordu
   to tekst jednej z jego komórek, a zatwierdzenie by go przechowało. Nazwy są
   ustalane jako osoba runa w chwili parkowania wywołania, więc nie pojawia się nic,
   czego ta osoba nie może zobaczyć, i są zapisywane w zatwierdzeniu jako
@@ -1928,6 +1997,10 @@ Kolejka akceptacji należy do organizacji, ale niektóre wywołania cytują to, 
 Gdy delegat prosi o zatwierdzenie tool z bramką, karta w czacie podaje jego nazwę („Asked by …”), tak jak karta Approvals i strona runu. Opublikowany delegat łączy do swojego agenta, jeśli ktoś może wyświetlać agentów; wbudowany specjalista jest tak oznaczony.
 
 Wywołanie platformy, które pyta za każdym razem - zaakceptowanie ulepszenia, publikacja agenta, zaproszenie członka - działa z uprawnieniami platformy osoby, w której imieniu działa run. Dlatego zatwierdzić je może tylko ta osoba, zalogowana jako ona sama: nie inny członek z `approvals:decide`, nie klucz API, także jej własny, i nie administrator w trybie impersonacji. Każdy z `approvals:decide` może je nadal odrzucić. Osoba nie potrzebuje do tego żadnego uprawnienia poza tym, że jest tą osobą, więc Builder albo Member zatwierdza kartę Architekta we własnym czacie i tam wznawia run. Tylko ona może wznowić run po zatwierdzonym wywołaniu platformy.
+
+**Wywołanie przez własne konto MCP osoby.** Agent powiązany z osobistymi kontami MCP wywołuje zewnętrzny serwer kontem osoby, w której imieniu działa run. Takie wywołanie zatwierdza lub odrzuca ta osoba, zalogowana jako ona sama i bez `approvals:decide`: Member odpowiada na nie we własnym czacie, w swoim Inboxie albo w kolejce i tam wznawia run. Nie może tego zrobić inny członek bez tego uprawnienia, klucz API ani administrator w trybie impersonacji. Inaczej niż przy wywołaniu platformy, które pyta za każdym razem, każdy z `approvals:decide` może je nadal zarówno zatwierdzić, jak i odrzucić. Wywołanie przez połączenie należące do organizacji zachowuje regułę kolejki.
+
+Decyduje o tym przełącznik organizacji `members_approve_own_accounts`. Domyślnie jest włączony i znajduje się obok pozostałych przełączników zatwierdzania na stronie członków organizacji. Jego zmiana wymaga `approvals:decide` i trafia do dziennika audytu jako `organization.own_account_approvals_changed`. Wyłączenie zwraca do `approvals:decide` także wywołania, które już czekają; włączenie dotyczy wywołań zgłoszonych od tej chwili. Rozmowa głosowa, akcja kliknięta na stronie MCP App, własny krok MCP w workflow i konto natywnej integracji nadal czekają na kogoś z `approvals:decide`, podobnie jak rezygnacja z zatwierdzeń w całym czacie.
 
 Karta takiego wywołania mówi nazwami, co ono zrobi, odczytanymi jako osoba runu w chwili zaparkowania: agent, próba i jej werdykt, fork skilla albo agenci, których przeniesie zmiana skilla, dataset, na którym działa eval, i podana cena. Akceptacja dotyczy tylko próby nazwanej na karcie. Surowe argumenty zostają w Szczegółach, a wywołanie, którego rekordów osoba nie może odczytać, pokazuje tylko je.
 
@@ -2087,8 +2160,8 @@ pisz pytanie dokładnie pod te narzędzia.
 Serwer MCP platformy wypisuje to, co czeka, przez `list_pending_approvals`, a
 rozstrzyga jedno przez `decide_approval`. Połączenie zawarte własnym kluczem lub
 logowaniem osoby decyduje dokładnie tak, jak ta osoba mogłaby w konsoli: potrzebuje
-`approvals:decide`, poza własnym wywołaniem platformy, a decyzja i jej wpis w
-dzienniku audytu są takie same.
+`approvals:decide`, poza własnym wywołaniem platformy lub wywołaniem przez własne
+konto MCP, a decyzja i jej wpis w dzienniku audytu są takie same.
 
 Własny przebieg agenta nigdy nie decyduje. Jego poświadczenie jest odrzucane
 niezależnie od uprawnień, z linkiem do kolejki, więc agent wypisuje to, co czeka, i
@@ -2610,7 +2683,7 @@ Dlatego odbiorcy są dzieleni według uprawnienia, a nie przycinani do niego:
 | Odbiorca ma | Dostaje |
 | --- | --- |
 | `approvals:decide` | prośbę, z linkiem do kolejki, informacją, czyj to run, i - dla maksymalnie trzech wywołań - co każde robi, z fragmentami jego argumentów ([co jest cytowane](data-protection.md#outside-the-database)) |
-| nic, ale jest osobą, dla której działa run, a wśród wywołań jest jej własne wywołanie platformy, które pyta za każdym razem | prośbę, z tymi samymi szczegółami i linkiem do rozmowy, w której o nie poproszono, albo do jej Inboxa, gdy run nie powstał w żadnej rozmowie, dopóki to wywołanie czeka |
+| nic, ale jest osobą, dla której działa run, a wśród wywołań jest jej własne wywołanie platformy, które pyta za każdym razem, albo wywołanie przez jej własne konto MCP | prośbę, z tymi samymi szczegółami i linkiem do rozmowy, w której o nie poproszono, albo do jej Inboxa, gdy run nie powstał w żadnej rozmowie, dopóki to wywołanie czeka |
 | cokolwiek mniej | _fakt_: run jest wstrzymany, a nie przewrócony, odpowiedzieć musi ktoś, kto może decydować o zatwierdzeniach, i nic się od niego nie wymaga. Podaje, co robi każde wywołanie, jego narzędzie i konto, nigdy argumenty ani to, czyj to run |
 
 Przycięcie zamiast tego zostawiłoby jedyną osobę, która na pewno czeka na ten run

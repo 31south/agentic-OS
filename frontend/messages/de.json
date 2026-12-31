@@ -328,7 +328,7 @@
       "tracing": "{project, select, custom {Eigenes Projekt} other {Projekt der Installation}} · {content, select, none {Ohne Inhalte} other {Vollständige Traces}}",
       "approvalReviewer": "{state, select, on {Gibt frei: {count, plural, =0 {noch kein Tool} =1 {1 Tool} other {# Tools}}} other {Aus}}"
     },
-    "voiceUnreportedTokenUsage": "Dieser Anbieter meldet keine Tokenkosten. Anrufe mit Ausgabenlimit können nicht starten; die erfassten Audiokosten sind eine Untergrenze.",
+    "voiceUnreportedTokenUsage": "Dieser Anbieter meldet keine Tokenkosten. Anrufe mit Ausgabenlimit können nicht starten. Nur die Audiokosten werden erfasst, die tatsächlichen Kosten können also höher sein.",
     "accentColour": "Akzentfarbe",
     "actsOutsideWorld": "wirkt auf die Außenwelt",
     "actsWorld": "wirkt auf die Welt",
@@ -2334,7 +2334,7 @@
     "thoughtAboutIt": "Hat darüber nachgedacht",
     "title": "Chat",
     "tokensDetail": "{input, number} Eingabe · {output, number} Ausgabe-Token",
-    "tokensDetailPartial": "{input, number} Eingabe · {output, number} Ausgabe-Token - eine Untergrenze: Für ein Modell in diesem Run gab es keinen Preis",
+    "tokensDetailPartial": "{input, number} Eingabe · {output, number} Ausgabe-Token. Die tatsächlichen Kosten können höher sein: Für ein Modell in diesem Run gab es keinen Preis",
     "tokensWithCache": "{detail} - von der Eingabe {read, number} aus dem Cache gelesen und {write, number} hineingeschrieben",
     "toolApprovalRequired": "Tool-Freigabe erforderlich",
     "draftProposalTitle": "Ein neuer Agent-Entwurf",
@@ -2621,6 +2621,7 @@
       "approveUpdateRecord": "Einen Datensatz in {table} ändern",
       "approveCorrectMemory": "„{before}“ zu „{after}“ korrigieren",
       "approveShareMemory": "Mit {audience, select, organization {der ganzen Organisation} other {dem Projekt}} teilen: „{claim}“",
+      "approveUploadFile": "{file} an {destination} senden",
       "approveUpsertRecord": "Einen Datensatz in {table} anlegen oder aktualisieren",
       "recordsChecking": "Sucht nach einem Datensatz",
       "recordsCreating": "Fügt einen Datensatz hinzu",
@@ -2727,7 +2728,7 @@
       "threadTotal": "{cost}",
       "threadTotalDetail": "{input, number} ein · {output, number} aus, über diese Unterhaltung abgerechnet",
       "threadTotalPartial": "≥ {cost}",
-      "threadTotalPartialDetail": "{input, number} ein · {output, number} aus, über diese Unterhaltung abgerechnet - eine Untergrenze: Für ein Modell darin gab es keinen Preis",
+      "threadTotalPartialDetail": "{input, number} ein · {output, number} aus, über diese Unterhaltung abgerechnet. Die tatsächlichen Kosten können höher sein: Für ein Modell darin gab es keinen Preis",
       "unmeasured": "in Nutzung - dieser Host hat keine Zahl gemeldet",
       "workspace": "Workspace",
       "workspaceUsed": "Workspace belegt",
@@ -2764,6 +2765,7 @@
       "jumpTo": "Zur Nachricht von {author} springen",
       "you": "Sie",
       "formerMember": "Ein ehemaliges Mitglied",
+      "someone": "Jemand in diesem Chat",
       "agent": "Agent",
       "empty": "Kein Text in dieser Nachricht"
     },
@@ -2809,7 +2811,7 @@
       "today": "Heute",
       "yesterday": "Gestern"
     },
-    "exactCostPartial": "{cost} - eine Untergrenze: ein Modell in dieser Runde hatte keinen Preis",
+    "exactCostPartial": "{cost} - die tatsächlichen Kosten können höher sein: ein Modell in dieser Runde hatte keinen Preis",
     "sendNow": "Jetzt senden",
     "sendNowHint": "Jetzt in die laufende Aufgabe senden, statt nach der Antwort",
     "sendNowNotWithFiles": "Eine Nachricht mit Dateien wartet auf die Antwort",
@@ -2990,6 +2992,8 @@
         "keptBody": "Ihre Aufnahme ({duration}) bleibt erhalten, bis Sie sie erneut senden oder verwerfen.",
         "notSetUpTitle": "Diktieren ist nicht eingerichtet.",
         "notSetUpBody": "Der Speech-to-Text-Provider dieses Agents hat keinen nutzbaren Schlüssel mehr.",
+        "notJson": "<strong>Diktieren ist nicht richtig eingerichtet.</strong> Der Transkriptionsserver hat nicht in einem Format geantwortet, das die Diktierfunktion lesen kann. Bitten Sie einen Organisationsadmin, den Transkriptionsserver zu prüfen.",
+        "notJsonAdmin": "<strong>Diktieren ist nicht richtig eingerichtet.</strong> Der Transkriptionsserver hat nicht mit JSON geantwortet. Stellen Sie sicher, dass seine Verbindung json anfordert (über die API festgelegt), und prüfen Sie die Adresse der Verbindung.",
         "speechDenied": "Erlaube dieser App in den iOS-Einstellungen die Spracherkennung und diktiere erneut."
       },
       "pill": "Diktieren",
@@ -3427,6 +3431,7 @@
       "heading": "Agenten",
       "thinking": "Denkt nach",
       "waitingApproval": "Braucht deine Freigabe",
+      "waitingOthers": "Eine andere Person muss freigeben",
       "waitingAnswer": "Hat eine Frage an dich",
       "stopped": "Angehalten",
       "done": "Antwort bereit",
@@ -3852,7 +3857,7 @@
           "description": "Führen Sie irgendeinen Agent aus – Ihre eigene Historie erscheint hier, und nur für Sie.",
           "title": "Noch keine Runs von Ihnen"
         },
-        "pending": "{count} Ihrer Runs warten auf die Entscheidung von jemandem",
+        "pending": "{count, plural, one {# Ihrer Runs wartet} other {# Ihrer Runs warten}} auf die Entscheidung von jemandem",
         "title": "Ihre Aktivität",
         "unit": "Runs von Ihnen in diesem Zeitraum",
         "description": "Ihre eigenen Runs und was auf eine Entscheidung wartet."
@@ -4074,7 +4079,8 @@
           "workflow": "Workflow",
           "proactive": "Proaktiv",
           "table": "Tabelle",
-          "whatsapp": "WhatsApp"
+          "whatsapp": "WhatsApp",
+          "zalo": "Zalo"
         },
         "title": "Woher die Runs kommen",
         "description": "Woher Runs kommen - Web-Chat, API, Kanäle.",
@@ -4184,7 +4190,8 @@
           "imessage": "iMessage",
           "discord": "Discord",
           "matrix": "Matrix",
-          "whatsapp": "WhatsApp"
+          "whatsapp": "WhatsApp",
+          "zalo": "Zalo"
         },
         "webhook": "hört zu",
         "polling": "fragt ab",
@@ -4711,6 +4718,7 @@
       "eveningNamed": "Guten Abend, {name}",
       "ran": "Ihre Agents liefen in diesem Zeitraum <b>{runs, plural, =0 {gar nicht} =1 {einmal} other {#-mal}}</b>.",
       "nothingWaiting": "Nichts wartet auf Sie.",
+      "runsWaiting": "{count, plural, one {# Ihrer Runs wartet} other {# Ihrer Runs warten}} auf die Entscheidung von jemandem.",
       "waitingOn": "Sie haben <b>{items}</b>.",
       "waiting": {
         "questions": "{count, plural, one {# offene Frage} other {# offene Fragen}}",
@@ -6989,6 +6997,10 @@
         "title": "AgenticOS auf geteilten Seiten",
         "body": "Ein dezentes schwebendes AgenticOS-Badge mit GitHub-Link auf öffentlichen Apps, Dashboards und Berichten sowie unter geteilten Unterhaltungen anzeigen."
       },
+      "org-rooms": {
+        "title": "Räume",
+        "body": "Mit dem Schalter Räume schalten Sie Räume, Global und Direktnachrichten für die gesamte Organisation ein oder aus."
+      },
       "org-public-live-data": {
         "title": "Live-Daten auf öffentlichen Seiten",
         "body": "Ob öffentliche Links und Einbettungen Tabellendaten Personen ohne Konto zeigen dürfen. Standardmäßig aus, und der Eigentümer jeder Seite muss seine Seite weiterhin bestätigen."
@@ -8443,7 +8455,6 @@
       "botTokenHintImessage": "Das BlueBubbles-Serverpasswort. Es wird im Tresor gespeichert; nicht in die Server-URL eintragen.",
       "imessageRegisterWebhook": "iMessage-Webhook registrieren",
       "imessageWebhookHint": "Änderungen an Adresse oder Passwort zuerst speichern. Die Registrierung erstellt einen authentifizierten Callback auf dem gespeicherten BlueBubbles-Server. Für AgenticOS in einem privaten Netzwerk muss dessen Administrator API-Webhooks zu lokalen Adressen erlauben.",
-      "imessageWebhookRegistered": "iMessage-Webhook registriert",
       "imessageReactionHint": "Optional. iMessage-Tapbacks benötigen die BlueBubbles Private API; bei reinem AppleScript-Betrieb ausgeschaltet lassen.",
       "mapDiscordRoles": "Discord-Rollen für {bot}",
       "emailAddress": "E-Mail-Adresse",
@@ -8611,7 +8622,11 @@
       "mattermostPluginOrganization": "Organisations-ID: <code>{id}</code>",
       "mattermostPluginInstructions": "Plugin und Installationsanleitung",
       "mattermostPluginFinishHint": "Aktualisieren Sie hier nach der Verbindung in Mattermost die Kanäle. Jede Person muss vor dem Chat ihr eigenes AgenticOS-Konto verknüpfen.",
-      "mattermostPluginRefresh": "Kanäle aktualisieren"
+      "mattermostPluginRefresh": "Kanäle aktualisieren",
+      "botTokenHintZalo": "Das Token, das Zalo Bot Creator Ihnen beim Anlegen eines Bots in Zalo sendet. Öffnen Sie nach dem Speichern die Einstellungen des Bots und registrieren Sie den Webhook.",
+      "zaloWebhookHint": "Zalo stellt Nachrichten an die öffentliche Adresse dieser Installation zu. Registrieren Sie den Webhook, sobald der Bot gespeichert ist, und erneut, wenn Sie sein Token ändern. Zalo prüft die Adresse sofort: Eine Firewall oder ein CDN muss die Anfragen durchlassen.",
+      "zaloRegisterWebhook": "Zalo-Webhook registrieren",
+      "webhookRegistered": "Webhook registriert"
     },
     "invitations": {
       "acceptInvitation": "Einladung annehmen",
@@ -8709,6 +8724,10 @@
       "moreUploads": "{count, plural, one {# weitere Datei in der Upload-Warteschlange} other {# weitere Dateien in der Upload-Warteschlange}}",
       "indexDocument": "Indexieren",
       "retryDocument": "Wiederholen",
+      "ingestionStage": "{stage, select, waiting {Wartet auf den Start} reading_pages {Seiten werden gelesen} describing_pictures {Bilder werden beschrieben} indexing {Indexierung läuft} other {Datei wird verarbeitet}}",
+      "ingestionCount": "{step}, {completed, number} von {total, number} ({fraction, number, percent})",
+      "ingestionLastProgress": "Letzter Fortschritt um {date}",
+      "ingestionMayBeStuck": "Möglicherweise hängen geblieben",
       "missingPictures": "Fehlende Bildbeschreibungen",
       "indexDocumentNamed": "{name} indexieren",
       "retryPictures": "Fehlende Beschreibungen erneut versuchen",
@@ -9036,7 +9055,7 @@
       "milliseconds": "{ms} ms",
       "model": "Modell",
       "modelFilter": "Nach Modell filtern",
-      "modelRunHadNo": "Für ein Modell in diesem Run gab es keinen Preis, dies ist also eine Untergrenze",
+      "modelRunHadNo": "Für ein Modell in diesem Run gab es keinen Preis, die tatsächlichen Kosten können also höher sein",
       "toolArgsRepaired": "{count, plural, =1 {Die fehlerhaften Argumente eines Tool-Aufrufs wurden repariert statt wiederholt} other {Die fehlerhaften Argumente von # Tool-Aufrufen wurden repariert statt wiederholt}}",
       "cacheSplit": "Von der Eingabe {read, number} aus dem Cache des Anbieters gelesen und {write, number} hineingeschrieben - getrennt bepreist",
       "modelSettings": "Modelleinstellungen",
@@ -9111,6 +9130,7 @@
       "resumeFailed": "Der Run konnte nicht fortgesetzt werden.",
       "resumeRun": "Fortsetzen",
       "runCouldNotBeRead": "Dieser Run konnte nicht gelesen werden",
+      "runNeedsPermission": "Einen Run zu lesen braucht die Berechtigung runs:view, die dieses Konto nicht hat. Fragen Sie einen Admin dieser Organisation.",
       "runCount": "{count, plural, =1 {1 Run} other {# Runs}}",
       "runDetail": "Run-Details",
       "runHistory2": "Run-Historie",
@@ -9122,7 +9142,7 @@
       "settingPair": "{key} {value}",
       "showEveryAgent": "Jeden Agent anzeigen",
       "showingTheNewestOf": "{shown, plural, =1 {Der neueste von {total} in diesem Zeitraum entschiedenen wird angezeigt} other {Die neuesten # von {total} in diesem Zeitraum entschiedenen werden angezeigt}}. Exportieren Sie die CSV für den ganzen Datensatz.",
-      "someRunsCouldNotBePriced": "{count, plural, =1 {1 Run in diesem Zeitraum ließ sich nicht bepreisen, die Zahlen unten sind also eine Untergrenze} other {# Runs in diesem Zeitraum ließen sich nicht bepreisen, die Zahlen unten sind also eine Untergrenze}}",
+      "someRunsCouldNotBePriced": "{count, plural, =1 {1 Run in diesem Zeitraum ließ sich nicht bepreisen, die tatsächlichen Beträge können also höher sein als die Zahlen unten} other {# Runs in diesem Zeitraum ließen sich nicht bepreisen, die tatsächlichen Beträge können also höher sein als die Zahlen unten}}",
       "specialistHasNoAgent": "Innerhalb des Eltern-Agents definiert statt eigenständig veröffentlicht, es gibt also keine Agent-Seite zum Öffnen.",
       "spend": "Ausgaben",
       "spendCouldNotBeRead": "Die Ausgaben konnten nicht gelesen werden",
@@ -9151,7 +9171,7 @@
       "surfaceTrigger": "Trigger",
       "surfaceWeb": "Web",
       "systemPrompt": "System-Prompt",
-      "theCostIsAFloor": "Für ein Modell in diesen Runs gab es keinen Preis, die Kosten dieses Agents sind also eine Untergrenze",
+      "theCostIsAFloor": "Für ein Modell in diesen Runs gab es keinen Preis, die tatsächlichen Kosten dieses Agents können also höher sein",
       "theMoneyWasStill": "Das Geld wurde trotzdem ausgegeben. Hier scheitert der Bericht, nicht die Messung.",
       "theRunNamedIn": "Der in diesem Link genannte Run gehört nicht zu dieser Organisation oder wurde gelöscht.",
       "theseRunsHappenedThe": "Die Runs haben so oder so stattgefunden. Hier scheitert die Liste, nicht die Aufzeichnung.",
@@ -9168,7 +9188,7 @@
       "turnSystem": "System",
       "turnUser": "Sie",
       "turnsInRun": "{count, plural, =1 {1 Zug} other {# Züge}}",
-      "unpricedRuns": "{count, plural, =1 {1 Run} other {# Runs}} in dieser Zeile ließen sich nicht bepreisen – die Kosten sind eine Untergrenze.",
+      "unpricedRuns": "{count, plural, =1 {1 Run hinter diesem Betrag ließ} other {# Runs hinter diesem Betrag ließen}} sich nicht bepreisen – der tatsächliche Betrag kann höher sein.",
       "version": "Version",
       "versionFilter": "Nach Version filtern",
       "versionStripCouldNot": "Die Zusammenfassung pro Version konnte nicht gelesen werden",
@@ -9351,7 +9371,8 @@
         "agentRuns": "Agentenläufe",
         "context_summary": "Gesprächszusammenfassung",
         "accounting": "Die Laufkosten enthalten die Zusammenfassungen. Ein Strich steht für fehlende Verbrauchs- oder Preisangaben."
-      }
+      },
+      "surfaceZalo": "Zalo"
     },
     "sandboxes": {
       "noAccess": "Kein Zugriff auf Sandbox-Verbindungen",
@@ -10652,6 +10673,8 @@
       "runRetry": "Ab dem fehlgeschlagenen Schritt wiederholen",
       "runRetried": "Wiederholung gestartet",
       "runStepResolve": "Klären",
+      "runStepStop": "Agent stoppen",
+      "runStepStopping": "Der Agent wird gestoppt…",
       "stepResolveTitle": "{step} klären",
       "stepResolveMayHaveHappened": "{step} ist möglicherweise schon passiert; ein erneuter Lauf kann es doppelt ausführen.",
       "stepResolveStoppedWaiting": "{step} wartet nicht mehr, und nichts weckt es noch auf.",
@@ -12143,6 +12166,9 @@
     "publicAttributionSaved": "Kennzeichnung geteilter Seiten gespeichert",
     "publicAttributionFailed": "Kennzeichnung geteilter Seiten konnte nicht gespeichert werden",
     "publicLiveData": "Öffentliche Seiten mit Live-Daten",
+    "roomsDescription": "Mitglieder können Räume, den Raum Global und Direktnachrichten nutzen.",
+    "roomsSaved": "Raumeinstellung gespeichert.",
+    "roomsSaveFailed": "Die Raumeinstellung konnte nicht gespeichert werden.",
     "publicLiveDataDescription": "Ob öffentliche Seiten Tabellendaten Personen ohne Konto zeigen dürfen.",
     "publicLiveDataHint": "Standardmäßig aus. Ist es an, zeigen der öffentliche Link und die Einbettungen einer Seite ihre Tabellendaten, sobald der Eigentümer sie bestätigt hat. Das Ausschalten blendet die Daten überall aus, behält aber die Bestätigungen.",
     "publicLiveDataOn": "Öffentliche Seiten dürfen jetzt Live-Daten zeigen",
@@ -12225,6 +12251,12 @@
     "agentsPerChatCount": "{count, plural, one {# Agent} other {# Agenten}}",
     "agentsPerChatSaved": "Ein Chat kann jetzt bis zu {count} Agenten haben",
     "agentsPerChatFailed": "Die Zahl der Agenten pro Chat konnte nicht geändert werden",
+    "ownAccountApprovals": "Mitglieder geben Aktionen ihres eigenen Kontos frei",
+    "ownAccountApprovalsDescription": "Ob eine Person freigeben darf, was ein Agent über ihr eigenes verbundenes Konto tut.",
+    "ownAccountApprovalsHint": "Ist dies aktiv, gibt die Person einen Aufruf über ihr persönliches MCP-Konto selbst frei oder lehnt ihn ab, ohne die Berechtigung, über Freigaben zu entscheiden. Wer diese Berechtigung hat, kann weiterhin antworten. Ist es aus, können nur diese Personen entscheiden. Standardmäßig aktiv.",
+    "ownAccountApprovalsAllowed": "Mitglieder dürfen jetzt Aktionen ihres eigenen Kontos freigeben",
+    "ownAccountApprovalsForbidden": "Mitglieder dürfen Aktionen ihres eigenen Kontos nicht mehr freigeben",
+    "ownAccountApprovalsFailed": "Es konnte nicht geändert werden, wer Aktionen persönlicher Konten freigibt",
     "routineTrust": "Routinen dürfen ihrem Agenten vertrauen",
     "routineTrustDescription": "Ob eine Routine künftige Tools und Quellen ihres Agenten nutzen darf, ohne dass ihr Ersteller sie erneut prüft.",
     "routineTrustHint": "Ist dies aktiv, kann jemand, der über Freigaben entscheiden darf, eine geplante Routine ihrem Agenten folgen lassen: Organisationskonten, Tools und Quellen, die der Agent später erhält, werden ohne neue Prüfung genutzt. Persönliche Konten müssen weiterhin geprüft werden, und der Ersteller wird benachrichtigt, wenn der Zugriff wächst. Standardmäßig an.",
@@ -16775,6 +16807,14 @@
       "needs": "Ein in Vault verbundenes Konto mit den erforderlichen Produktberechtigungen.",
       "never": "Liest niemals das Konto einer anderen Person; Schreibzugriffe erfordern eine Genehmigung."
     },
+    "http_files": {
+      "name": "HTTP-Dateien",
+      "does": "Lädt Dateien in die Sandbox des ausgewählten Projekts und sendet genehmigte Ergebnisse an einen festen HTTPS-Endpunkt.",
+      "example1": "Eine Zeichnung zur Prüfung herunterladen",
+      "example2": "Die geprüfte Datei zur Genehmigung vorlegen",
+      "needs": "Ein ausgewähltes Projekt mit Sandbox und HTTP-Zugangsdaten aus dem Tresor.",
+      "never": "Die Zugangsdaten gelangen nie in die Sandbox. Uploads erfordern eine Genehmigung, außer im Chat ist Alles freigeben eingestellt."
+    },
     "google_drive": {
       "name": "Google Drive",
       "does": "Verwendet Google Drive über ein verbundenes Konto.",
@@ -17739,6 +17779,20 @@
       "connection_ids": {
         "title": "Organisationskonten",
         "description": "Die Organisationskonten, die diese Capability verwenden darf. Bei mehreren Konten fragt der Agent nach, wenn die Anfrage kein eindeutiges Konto nennt."
+      }
+    },
+    "http_files": {
+      "download_folder": {
+        "title": "Downloadordner",
+        "description": "HTTPS-URL des Ordners mit abschließendem Schrägstrich. Nur Dateien in diesem Ordner können angefordert werden."
+      },
+      "upload_url": {
+        "title": "Upload-URL",
+        "description": "Fester HTTPS-Endpunkt für den Upload einer Datei im Multipart-Format. Leer lassen, um Uploads zu deaktivieren."
+      },
+      "scheme": {
+        "title": "Autorisierungsschema",
+        "description": "Präfix für das Token in den HTTP-Zugangsdaten."
       }
     },
     "google_drive": {
@@ -19654,7 +19708,7 @@
     "regroupStarted": "Gruppierung gestartet. Neue Themen erscheinen in ein bis zwei Minuten.",
     "checkAnswers": "{count, plural, =1 {1 Antwort prüfen} other {# Antworten prüfen}}",
     "checkAnswersHint": "Ein Modell liest die letzten Antworten und die Kommentare zu negativen Bewertungen auf Fragen, die diese Wissensbasis nicht beantworten konnte.",
-    "checkStarted": "Antworten werden geprüft. Neue Themen erscheinen, sobald es fertig ist. Die Runs stehen in der Aktivität, Evals eingeschlossen.",
+    "checkStarted": "Antworten werden geprüft. Neue Themen erscheinen, sobald es fertig ist. Die Runs stehen in der Aktivität. Um sie zu finden, wählen Sie die Herkunft „System-Agents“.",
     "ungrouped": "{count, plural, =1 {1 Frage wartet} other {# Fragen warten}} auf die Gruppierung. Sie läuft alle 15 Minuten.",
     "questionCount": "{count, plural, =1 {Einmal gefragt} other {# Mal gefragt}}",
     "lastAsked": "Zuletzt {ago}",
@@ -32603,6 +32657,7 @@
     "calendarMeetings": "Besprechungen aus meinem Kalender zeigen"
   },
   "rooms": {
+    "disabled": "Räume sind für diese Organisation deaktiviert.",
     "mute": "Benachrichtigungen stummschalten",
     "unmute": "Benachrichtigungen einschalten",
     "muted": "Benachrichtigungen stummgeschaltet",

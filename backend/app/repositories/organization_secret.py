@@ -228,6 +228,17 @@ async def update(
 
 
 async def delete(db: AsyncSession, secret_id: UUID, *, organization_id: UUID) -> bool:
+    """Delete the secret, once the connections carrying it are held.
+
+    Its `DELETE` locks the secret's row and then, through `secret_id`'s `SET NULL`,
+    each connection carrying it - the reverse of an account's or an organization's
+    deletion, which hold those connections first. So they are taken first here too
+    (`service_connection_repo.hold_keyed_by`), and the secret read again under them:
+    it may have gone with its organization meanwhile.
+
+    Returns whether there was a secret to delete.
+    """
+    await service_connection_repo.hold_keyed_by(db, secret_id)
     secret = await get(db, secret_id, organization_id=organization_id)
     if secret is None:
         return False

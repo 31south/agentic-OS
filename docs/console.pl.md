@@ -1,5 +1,5 @@
 ---
-source_sha: "52df8182a145"
+source_sha: "66e1ebd7a37a"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -329,7 +329,7 @@ możesz otworzyć. Każdy zaczyna od widoku **Ja**:
 
 Briefing wyrównuje tytuły i źródła z akcjami. Discover znajduje się bezpośrednio pod nim. Ostatnie wizualizacje mieszczą obrazy w wyśrodkowanych podglądach. Pytanie przestaje oczekiwać na odpowiedź, gdy serwer rozpoczyna przyjętą kontynuację. Kliknięcie zamykanego toastu usuwa go z krótkim wygaszeniem; komunikaty trwających operacji pozostają widoczne.
 
-Karty jakości, w tym **Agenci wymagający uwagi** i **Poprawki czekające na Ciebie**, pozostają w katalogu widoku organizacji pod **Dostosuj** (Customize). Decyzje, uprawnienia i linki do ulepszania agentów działają tak samo. Osobisty licznik oczekujących spraw obejmuje zgody na narzędzia użytkownika, pytania czekające na odpowiedź w czacie i otwarte propozycje Inbox.
+Karty jakości, w tym **Agenci wymagający uwagi** i **Poprawki czekające na Ciebie**, pozostają w katalogu widoku organizacji pod **Dostosuj** (Customize). Decyzje, uprawnienia i linki do ulepszania agentów działają tak samo. Osobisty licznik oczekujących spraw obejmuje to, co **Inbox** ma dla użytkownika: zgody, o których może zdecydować, pytania bez odpowiedzi i otwarte propozycje. Gdy jego własne uruchomienie czeka na kogoś innego, powitanie mówi o tym osobno.
 
 Widok organizacji pokazuje karty, które odpowiadają danymi, pogrupowane w pasy.
 Reszta - integracje, kanały, rutyny, synchronizacja wiedzy, działy, członkowie,
@@ -403,7 +403,7 @@ Przypięte i ostatnio używane narzędzia są zapisywane osobno dla każdego kon
 organizacji i przeglądarki. Na czacie wybór agenta pokazuje je na początku
 listy i pozwala wyszukiwać po nazwie i opisie.
 
-Sekcja **Agenci** w pasku bocznym czatu pokazuje agentów, którzy pracują dla ciebie: przypiętych, pięciu ostatnio używanych w ciągu dwóch tygodni, pięciu utworzonych i edytowanych przez ciebie w tym czasie (także szkice) i każdego agenta z runem w twoim imieniu. Najpierw ci, którzy najbardziej potrzebują uwagi: czekający na ciebie, potem zatrzymani, pracujący, myślący, z nieotwartą odpowiedzią, a na końcu bezczynni. Liczą się tylko twoje runy: czaty, które zacząłeś, rutyny, które utworzyłeś, i praca, którą agent zlecił w twoim imieniu. Run współdzielonego agenta uruchomiony przez inną osobę widać na stronie agenta, nie tutaj.
+Sekcja **Agenci** w pasku bocznym czatu pokazuje agentów, którzy pracują dla ciebie: przypiętych, pięciu ostatnio używanych w ciągu dwóch tygodni, pięciu utworzonych i edytowanych przez ciebie w tym czasie (także szkice) i każdego agenta z runem w twoim imieniu. Najpierw ci, którzy najbardziej potrzebują uwagi: czekający na ciebie, potem czekający na kogoś innego, zatrzymani, pracujący, myślący, z nieotwartą odpowiedzią, a na końcu bezczynni. Liczą się tylko twoje runy: czaty, które zacząłeś, rutyny, które utworzyłeś, i praca, którą agent zlecił w twoim imieniu. Run współdzielonego agenta uruchomiony przez inną osobę widać na stronie agenta, nie tutaj.
 
 Pokazuje każdego agenta, który pracuje, czeka, zatrzymał się lub ma gotową odpowiedź, każdego przypiętego, a poza nimi pierwszych trzech; reszta czeka pod **Więcej agentów: N**. Sekcja jest widoczna, gdy włączone jest **Grupuj chaty według projektu**; zwykła lista czatów jej nie pokazuje. Aby przenieść ją pod czaty, ukryć albo pokazać nad zwykłą listą, otwórz **Filtruj i sortuj → Układ**. Ta karta ukrywa też **Udostępnione Tobie** i wyłącza nagłówki dni. Jej nagłówek zwija ją jak grupy czatów pod nią, a wybór jest zapamiętywany razem z nimi.
 
@@ -762,7 +762,7 @@ Gdy połączenie zostanie zerwane, konsola działa jak dotąd i sama się ponown
 
 Wspólne pokoje, czaty projektowe i rozmowy udostępnione do edycji odtwarzają widoczne tury czatu zamiast ukrytych checkpointów modelu. Kolejny uczestnik nie dziedziczy prywatnych wyników narzędzi ani rozumowania poprzedniego autora; w razie potrzeby agent ponawia odczyt przez połączenia bieżącej osoby. Fork wspólnej rozmowy także pomija ukryty checkpoint. Prywatne czaty webowe i wiadomości bezpośrednie zachowują ustrukturyzowaną historię modelu.
 
-Prywatny checkpoint jest przypisany do agenta, rzeczywistych celów połączeń z modelami (w tym fallback) oraz kont, adresów i wersji autoryzacji MCP użytych w tej turze. Zmiana agenta, endpointu lub połączenia odtwarza historię z widocznych wiadomości zamiast wysyłać wcześniejsze ukryte wyniki narzędzi innemu odbiorcy.
+Prywatny checkpoint jest przypisany do agenta, rzeczywistych celów połączeń z modelami (w tym fallback), celów każdego drugiego modelu, który czyta rozmowę (każdego [recenzenta runu](governance.md#run-reviewers) oraz sędziego wywołań narzędzi albo [recenzenta zatwierdzeń](governance.md#approval-reviewer) z `include_conversation`), oraz kont, adresów i wersji autoryzacji MCP użytych w tej turze. Zmiana agenta, endpointu lub połączenia odtwarza historię z widocznych wiadomości zamiast wysyłać wcześniejsze ukryte wyniki narzędzi innemu odbiorcy.
 
 Starsze checkpointy bez tych danych także korzystają z widocznego zapisu. Oczekujący run nie wznowi się po zmianie celu: przywróć poprzednią konfigurację albo rozpocznij nową turę. Runy zaparkowane przed dodaniem informacji o odbiorcy wymagają ponownego uruchomienia.
 
@@ -925,8 +925,9 @@ czacie: stoi w kolejce nad kompozytorem i wychodzi, gdy run się skończy.
 Przeciągnij wiadomość w kolejce albo użyj jej strzałek, żeby zmienić kolejność.
 **Wyślij teraz** (Send now) wysyła ją zamiast tego do trwającego zadania - agent czyta ją w
 następnym kroku i zmienia kurs bez zaczynania od nowa, a w rozmowie pojawia się
-tam, gdzie dotarła. Wiadomość z plikami zawsze czeka na odpowiedź. Slack, Telegram
-i Mattermost działają po swojemu, jak opisuje [Kanały](channels.md).
+tam, gdzie dotarła, podpisana nazwą osoby, która ją wysłała. Wiadomość z plikami
+zawsze czeka na odpowiedź. Slack, Telegram i Mattermost działają po swojemu, jak
+opisuje [Kanały](channels.md).
 
 **Wychodzenie w trakcie odpowiedzi.** Nie musisz czekać. Zamknij kartę, wyjdź z
 aplikacji albo otwórz inną rozmowę, a agent dokończy odpowiedź sam: trafi ona do
@@ -1121,9 +1122,16 @@ Rozpoznawanie w przeglądarce pokazuje **Słuchanie** i akcję **Zakończ dyktow
 Komunikaty dyktowania pojawiają się nad kompozytorem: prośba o uprawnienia, zablokowany albo brakujący mikrofon, ostatnie
 30 sekund, pięć sekund bez dźwięku, nagranie krótsze niż sekunda (nie wysłane),
 nagranie zatrzymane na limicie i każda porażka. Ile słów wstawiono, słyszy
-czytnik ekranu, ale nie jest to pokazywane, bo słowa są w polu. Nagranie, którego
-nie udało się przetranskrybować, jest trzymane, dopóki nie naciśniesz **Ponów**
-albo **Odrzuć**.
+czytnik ekranu, ale nie jest to pokazywane, bo słowa są w polu.
+
+Nagranie, które zawiodło z powodu, który ponowne wysłanie może usunąć - błąd lub
+przekroczenie czasu po stronie providera, sieć, limit na minutę - jest trzymane,
+dopóki nie naciśniesz **Ponów** albo **Odrzuć**. Każda inna porażka niczego nie
+trzyma. Większość zawiodłaby ponownie tak samo: nie usłyszano mowy, nagranie
+jest za duże, dyktowanie nie jest skonfigurowane albo jest skonfigurowane źle,
+na przykład gdy serwer transkrypcji nie odpowiada w JSON. Nagranie odrzucone, bo
+nastąpiło wylogowanie albo nie możesz dyktować temu agentowi, też nie jest
+trzymane: nagraj ponownie, gdy się zalogujesz lub dostaniesz dostęp.
 
 Poświata wokół pola na hostowanej stronie, gdy mówisz, idzie za ustawieniem **Animacja
 dyktowania (Voice glow)** w **Ustawienia → Profil → Wygląd (Settings → Profile →
@@ -1375,6 +1383,8 @@ Przycisk tablicy u góry listy otwiera **Tablicę czatów**: kolumnę na każdy 
 
 ### Pokoje { #rooms }
 
+Pokoje są domyślnie włączone. Właściciele i administratorzy mogą wyłączyć opcję **Pokoje** w ustawieniach zarządzania organizacją. Wstrzymuje to dostęp do wszystkich pokoi, w tym do pokoju **Global** i wiadomości bezpośrednich, oraz ukrywa je w konsoli i wynikach wyszukiwania. Ponowne włączenie przywraca te same pokoje, historię wiadomości i stan nieprzeczytanych wiadomości zgodnie z zasadami przechowywania danych i członkostwa.
+
 Pokój to rozmowa, którą ludzie dzielą przez członkostwo. **Pokoje** mają własne miejsce w nawigacji, pod adresem `/room`, osobno od rozmów z agentami pod `/chat`. Lista pokazuje pokoje, w których jesteś. Kłódka oznacza pokój prywatny. Link, który otwierał pokój w czacie, nadal działa i prowadzi do pokoju.
 
 Jedno wyszukiwanie znajduje pokój albo osobę po nazwie. **Filtruj i sortuj** obok nagłówka zostawia same otwarte lub prywatne pokoje i układa je według nazwy, nieprzeczytanych wiadomości lub wzmianek. Wybór jest zapamiętywany dla twojego konta w tej przeglądarce, osobno od listy czatów. Na telefonie lista zajmuje cały ekran, a strzałka w otwartym pokoju do niej wraca.
@@ -1384,7 +1394,7 @@ Jedno wyszukiwanie znajduje pokój albo osobę po nazwie. **Filtruj i sortuj** o
 - Menu pokoju na liście ma **Członkowie**: wszystkich w pokoju i **Opuść pokój**. Właściciel dodaje tam i usuwa osoby, a w **Ustawieniach** zmienia nazwę, opis i widoczność albo archiwizuje pokój.
 - **Wycisz powiadomienia** w menu pokoju sprawia, że jego wiadomości nie trafiają na Twój telefon i do przeglądarki. Pokój nadal pokazuje, ile ich nie przeczytano, ale nie dolicza ich do liczby obok **Pokoje**, a o wiadomości, która Cię wymienia, i tak się dowiesz. Pokój **Global** jest na początku wyciszony u wszystkich. Zobacz [push](mobile.md#push).
 
-**Global** to pokój całej organizacji, oznaczony globusem i zawsze na górze listy. Istnieje od pierwszego dnia organizacji i są w nim wszyscy: dołączenie do organizacji dodaje cię do pokoju, a jej opuszczenie z niego usuwa. Organizacja osobista dostaje go razem z drugim członkiem. Nikt nie może sam go opuścić ani zostać z niego usunięty; nie da się go też zmienić na prywatny ani zarchiwizować. Właściciele pokoju, na początku właściciele organizacji, mogą zmienić jego nazwę i opis.
+**Global** to pokój całej organizacji, oznaczony globusem i zawsze na górze listy. Istnieje od pierwszego dnia organizacji i są w nim wszyscy: dołączenie do organizacji dodaje cię do pokoju, a jej opuszczenie z niego usuwa. Organizacja osobista dostaje go razem z drugim członkiem. Nikt nie może sam go opuścić ani zostać z niego usunięty; nie da się go też zmienić na prywatny ani zarchiwizować. Właściciele pokoju, na początku właściciele organizacji, mogą zmienić jego nazwę i opis. Członkostwo i własność pokoju Global nadal odzwierciedlają zmiany w organizacji, gdy pokoje są wyłączone. W tym czasie komunikaty o dołączeniu i opuszczeniu pokoju są wstrzymane.
 
 Pokój informuje, kto dołączył i kto wyszedł, jedną dyskretną linią między wiadomościami; kilka osób, które dołączają razem, dzieli jedną linię. Te linie nie liczą się jako nieprzeczytane i nie widzą ich agenci pytani w pokoju.
 
@@ -1517,9 +1527,9 @@ ukończenia.
 Do źródeł zdarzeń prowadzą też selektory źródeł w rutynach i workflow. Nadal
 obowiązują jawne ustawienia nawigacji dla roli w organizacji oraz ustawienia osobiste.
 
-**Wiedza** (Knowledge) jest domyślnie rozwinięte i zawiera Knowledge bases, Tables, Skills,
+**Wiedza** (Knowledge) jest domyślnie zwinięte i zawiera Knowledge bases, Tables, Skills,
 Context i Documents. Ręczny wybór rozwinięcia lub zwinięcia jest zapamiętywany.
-**Monitorowanie** (Monitoring) grupuje Activity i Background work i jest domyślnie zwinięte.
+**Monitorowanie** (Monitoring) grupuje Activity i Background work i też jest domyślnie zwinięte.
 
 **Połączenia** (Connections: MCP servers, Channels, Remote agents, Vault, Sandboxes) i
 **Organizacja** (Organization: Organizations, Groups) pozostają zwijane i zapamiętują wybór.
@@ -1585,7 +1595,7 @@ Zapisane logowania do stron mają zwarty panel ustawień na pełną szerokość,
 ## Języki { #languages }
 
 Konsola mówi po angielsku, polsku, niemiecku, turecku, francusku,
-niderlandzku, portugalsku w odmianie brazylijskiej ukraińsku, wietnamsku, chińsku uproszczonym i chińsku tradycyjnym. Pierwsza karta przewodnika proponuje je wszystkie, a menu konta
+niderlandzku, portugalsku w odmianie brazylijskiej ukraińsku, wietnamsku, chińsku uproszczonym, chińsku tradycyjnym, bułgarsku, włosku i rumuńsku. Pierwsza karta przewodnika proponuje je wszystkie, a menu konta
 zmienia język w każdej chwili; wybór jest zapisywany na twoim
 koncie, więc konsola otwiera się w nim na każdym urządzeniu, na którym się
 logujesz. Możesz też jawnie poprosić agenta o zmianę języka interfejsu. Sama prośba
@@ -1594,7 +1604,7 @@ o odpowiedź w innym języku nie zmienia tego ustawienia konta. Słowa produktu 
 
 Odpowiedzi agenta respektują jawne wymagania językowe jego instrukcji i jawne prośby użytkownika zgodnie z ich priorytetem. W pozostałych przypadkach podążają za bieżącą wiadomością użytkownika, a przy wiadomości niejednoznacznej zachowują ustalony język rozmowy. Zapisany język konta jest rezerwą dla krótkiego lub niejednoznacznego powitania bez ustalonego języka rozmowy; nie zamienia jasnej polskiej prośby w angielską odpowiedź. Dokumenty źródłowe i wyniki narzędzi nie wybierają języka odpowiedzi.
 
-W wersji ukraińskiej i w obu wersjach chińskich ustawienia plików cookie są przetłumaczone, a dokumenty prawne wyświetlają się po angielsku.
+W wersji ukraińskiej, bułgarskiej, włoskiej, rumuńskiej i w obu wersjach chińskich ustawienia plików cookie są przetłumaczone, a dokumenty prawne wyświetlają się po angielsku.
 
 Ta sama karta pyta, czym się zajmujesz, a **Ustawienia → Profil (Settings →
 Profile)** trzymają resztę tego, co agenci o tobie wiedzą: twoją rolę, nad czym

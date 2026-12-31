@@ -97,6 +97,7 @@ from app.repositories import (
 )
 from app.repositories import background_job as background_job_repo
 from app.repositories import channel_bot as channel_bot_repo
+from app.repositories import organization as organization_repo
 from app.repositories import routine_delivery as routine_delivery_repo
 from app.repositories import routine_device_wait as device_wait_repo
 from app.repositories.monetary import set_terms as set_monetary_terms
@@ -1974,8 +1975,11 @@ class AgentTriggerService:
             routine_id=trigger.id,
             routine_kind="trigger",
         )
+        # A one-time routine is named after its task, and the task's agent may have refused
+        # that title. Proactive work does not list these routines, so it need not hear of one.
         if (
-            trigger.created_by_user_id is not None
+            trigger.one_shot is not True
+            and trigger.created_by_user_id is not None
             and await member_repo.get_active(
                 self.db, organization_id=ctx.organization_id, user_id=trigger.created_by_user_id
             )

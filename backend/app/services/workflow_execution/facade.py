@@ -118,6 +118,7 @@ from app.services.workflow_execution.exceptions import (
     WorkflowRunNotRetryableError,
     WorkflowStepNotFoundError,
     WorkflowStepNotResolvableError,
+    WorkflowStepNotStoppableError,
     WorkflowTriggerMismatchError,
 )
 from app.services.workflow_execution.run_status import refresh_run_status
@@ -888,8 +889,9 @@ class WorkflowExecutionService:
         Closes everything the run had under way (`cleanup.stop_run_work`): every
         dispatch row and queued job, every pending approval request, the agent
         run each parked step waits on, and every live step, which becomes
-        `cancelled`. A step whose attempt is executing at that moment finishes
-        on its own; its result is recorded and nothing follows from it. Every
+        `cancelled`. A step whose attempt is executing at that moment settles
+        on its own, and nothing follows from its result; one that is running an
+        agent has that agent stopped by its worker (`agent_stop`). Every
         unfinished run it called, and every run those called, is cancelled the
         same way (`cleanup.stop_called_runs`).
 
@@ -1972,6 +1974,9 @@ def node_run_read(row: NodeRun, attempts: list[NodeAttempt]) -> WorkflowNodeRunR
         error=latest_error,
         output=output if isinstance(output, dict) else None,
         last_attempt_status=last_status,
+        stop_requested=last is not None
+        and last_status is NodeAttemptStatus.IN_FLIGHT
+        and last.stop_requested_at is not None,
         late_output=late_output if isinstance(late_output, dict) else None,
         started_at=row.started_at,
         ended_at=row.ended_at,

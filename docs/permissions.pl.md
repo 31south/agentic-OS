@@ -126,6 +126,11 @@ potrzebuje do tego żadnego uprawnienia. Każdy inny z `approvals:decide` może 
 odrzucić, a klucz API ani sesja w trybie impersonacji nie mogą go zatwierdzić.
 Kolejka pokazuje przy takim wywołaniu, kto może je zatwierdzić.
 
+Wywołanie przez własne konto MCP osoby również zatwierdza lub odrzuca ona sama, bez
+tego uprawnienia, dopóki organizacja ma włączone `members_approve_own_accounts`, jak
+jest domyślnie. Takie wywołanie może też zatwierdzić każdy z `approvals:decide`.
+Zobacz [governance](governance.md#approvals).
+
 Bez `approvals:decide` kolejka pokazuje tylko własne takie wywołania tej osoby, które
 widzi ona też w swoim Inboxie, więc wywołanie z rutyny dociera do niej, choć nie
 powstało w żadnej rozmowie.

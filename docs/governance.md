@@ -218,6 +218,37 @@ to the new hour's.
     refused with $4 of headroom, telling its owner it had reached a cap it was
     at 60% of. The organization's cap double-counted identically.
 
+Inside one run, the auxiliary model calls a capability makes through the
+platform's shared path are checked the same way:
+
+- a tool-call judge, asking once per call;
+- the approval reviewer and a run reviewer;
+- the completion check and a system reminder;
+- a tool-output summary and a compaction summary;
+- a knowledge search's query expansion and filter inference.
+
+Concurrent ones hold their estimated cost until they finish. Near a cap they take
+turns, so sibling tool calls pass it by at most one request between them rather
+than one each.
+
+A call that waits for room longer than its request timeout is skipped, as at an
+exhausted budget.
+
+Image, video and speech tools, and a coding agent's session in a sandbox, hold
+their cost the same way but never wait: they run for minutes, so near a cap one
+that does not fit beside the calls in flight is refused at once. A video or
+speech clip holds its price, known before it is made; an image and a coding
+session hold the largest request the run has booked so far.
+
+The browser runs one browse at a time and checks every step before it is sent. A
+remote A2A agent and a coding agent on the person's own computer are billed to
+their own accounts, not the run's: they book an unpriced entry, which marks the
+run's cost as a floor, and spend nothing a cap counts. Such an entry
+does not refuse the agent's next priced request: that request can still be
+checked against the spend the cap does count. A local agent that runs on a key
+from the organization's vault does count: nobody can say what it cost, so the
+next request under a dollar cap is refused.
+
 The guard is a hard stop for a run that _sees_ the spend, and a run's own cost only
 lands on its row when it finishes.
 
@@ -661,15 +692,34 @@ because the proactivity model has no guardrails of its own:
   answer follows it. A prompt from before version 1.36.0 is read the same way, so
   an input guardrail's refusal, which left no answer, stays out. A spoken turn
   records no model, so it is left out once its run is gone.
+- What a routine wrote in its shared history is not the person's request, so it is
+  left out there and in a chat forked from it. What the person adds to that chat is
+  read. Three kinds of chat still pass for the person's own
+  ([#4537](https://github.com/vstorm-co/agenticos/issues/4537)): a chat that a
+  routine opened for one run, or an API key, once its run is deleted; a fork of such
+  a chat, at once; and a fork of a shared history, once that history is deleted.
 
-Routine prompts are screened with the pinned agent version, the named environment’s
-version or the agent’s current version, as the routine would run. A missing target
-or unreadable spec is left out, as is a routine whose latest fire was refused.
-A routine that fired but whose last run was pruned is also omitted: an unknown
-verdict cannot clear a refusal.
+The job also reads the routines a person can see, their own and other people's.
+It screens each prompt with the pinned agent version, the named environment's
+version or the agent's current version, as the routine would run.
 
-A prompt a guardrail redacted passes, and the job reads it as stored, unredacted
-([#2655](https://github.com/vstorm-co/agenticos/issues/2655)).
+When a prompt does not pass, the job gets the routine without it. The name and the
+schedule or event stay, so that the job does not propose the same routine again.
+The prompt is also left out when the target is missing, the spec is unreadable or
+the routine's latest fire was refused, and when the routine fired but its last run
+was pruned: an unknown verdict cannot clear a refusal.
+
+A [task](virtual-tables.md#durable-tasks) that names an agent is checked the same way:
+with the agent version that last got it or, without a record of that, with the agent's
+current version. When its text does not pass, the job gets its status and dates without
+the title and description, and the Inbox finding about it without the title. The same
+happens when the agent was deleted or never published. A finding about a deleted task
+keeps its title only while there is a record that an agent accepted the task.
+
+What a guardrail redacts from a chat message, a routine's prompt or such a task is
+redacted for the job too, and so in the quotes it keeps with a suggestion. A message
+from before version 1.74.0 has no redacted copy: in a forked chat, and once run
+retention deleted its run, the job reads it as it is stored.
 
 On top of that, each person's proactive runs in a calendar month are capped by
 the organization's **proactive limit** - $1 by default, set on the same card
@@ -971,7 +1021,7 @@ spend and its recent executions.
 | `daily_briefing`     | The nightly look at each person's week and the briefing built from it                                                                                    | In the Proactivity tab: the same model and limit, shown here read-only |
 | `memory_maintenance` | Reads a completed admitted turn once and records the durable facts, preferences and decisions in it as [claims](reference/capabilities.md#memory-claims) | Here: a switch, a model and a monthly budget of its own                |
 
-Daily briefing reads current personal profile memory and the person's memory with the starter agent, alongside legacy notes. Routine and agent proposals need evidence from separate threads or dates and are checked against prior proposals and existing routines. Memory maintenance compares against current claims in the source scope and requires a quote from a user turn before recording a claim.
+Daily briefing reads current personal profile memory and the person's memory with the starter agent, alongside legacy notes. Routine and agent proposals need evidence from separate threads or dates and are checked against prior proposals and existing routines. Memory maintenance compares against current claims in the source scope and requires a quote from a user turn before recording a claim. It reads a person's message as the input [guardrail](reference/capabilities.md#guardrails) of the agent it was sent to left it, and skips a message which that guardrail refused.
 
 Memory maintenance does not require the AgenticOS starter. Its run retains the originating agent as a storage reference and is accounted as `memory_maintenance`; only platform extraction instructions and the role-selected model execute. Removing or unpublishing the starter does not disable extraction for other published agents.
 
@@ -1047,6 +1097,14 @@ export.
 
 The comment shown is a **down** rating's, never an up rating's, and the most recent
 when a turn drew more than one objection.
+
+**Each question names who asked it**, from the same data as **Asked by** in the run
+list: the member, the channel account with the note that nobody verified it, or an
+anonymous participant. "You" stands only above the reader's own questions. A read
+with `for_model=true` leaves these names out, because anybody can type any name into
+a channel account. A reader without `members:view` sees no other member's name: that
+question says "Prompt", and a reaction shows how many people left it and names only
+the reader.
 
 ### What the dashboard's aggregates show
 
@@ -1170,8 +1228,9 @@ is the queue somebody acts on; `?status=approved&status=rejected` is the record 
 what was decided, and it carries the decider's name and note because a bare UUID is
 not an accountability trail. There are deliberately no controls on a decided row.
 
-A caller without `approvals:decide` reads only their own platform calls that always
-ask and still wait, signed in as themselves; `status` does not widen that. A
+A caller without `approvals:decide` reads only the waiting calls they may answer as
+the run's own person, signed in as themselves: their platform calls that always ask
+and the calls through their own MCP account; `status` does not widen that. A
 routine's call, asked in no conversation, reaches its person that way.
 
 | Parameter                    |                                                                                                                                                                                                                                                                                                                      |
@@ -1470,6 +1529,11 @@ A reviewer's calls are checked against the agent's and the organization's budget
 before they are made and booked on the run, priced as the reviewer's model. One
 refused for budget is skipped, and a reviewer that fails is logged; neither fails
 the run. An agent without a reviewer makes no extra model calls.
+
+A reviewer's model receives the conversation, so its destinations bind the run's
+[private history](console.md#chat) as the agent's model does: moving its profile
+to another endpoint, connection or fallback rebuilds the next turn from the
+visible chat, and a waiting run has to start again.
 
 ### Code mode { #code-mode }
 
@@ -1783,7 +1847,10 @@ Five properties worth knowing:
   saying what to change. What stops is an agent whose operator asked for an
   approval nobody was ever being asked for.
 - **A parked call can name what its ids stand for.** A tool may describe its own
-  call: the table writes give the table's name. A record is never named, because a record's label is the text of
+  call: the table writes give the table's name, and an HTTP files upload gives the name of the file
+  and the address that the agent's settings send it to, as in "Send report.pdf to
+  https://files.example.com/upload". A chat app's message and the desktop app's notification
+  give the same two. A record is never named, because a record's label is the text of
   one of its cells, and the approval keeps it. The names are resolved as the run's
   person when the call parks, so nothing that person may not see is named, and
   are stored on the approval as `context`. The chat card and the Approvals page
@@ -1817,6 +1884,10 @@ The approvals queue is the organization's, but some calls quote what their run's
 When a delegate asks for a gated tool, the chat card names it ("Asked by …"), as the Approvals tab and the run page do. A published delegate links to its agent for someone who may view agents; an inline specialist is labelled as one.
 
 A platform call that always asks - accepting an improvement, publishing an agent, inviting a member - runs with the platform authority of the person its run acts for. So only that person, signed in as themselves, may approve it: not another member holding `approvals:decide`, not an API key, the person's own included, and not an administrator impersonating them. Anybody holding `approvals:decide` may still reject it. The person needs no permission beyond being that person, so a Builder or a Member approves the Architect's card in their own chat and continues the run there. Only they may continue a run past an approved platform call.
+
+**A call through the person's own MCP account.** An agent bound to personal MCP accounts calls an external server with the account of the person its run acts for. Such a call is that person's to approve or reject, signed in as themselves and without `approvals:decide`: a Member answers it in their own chat, in their Inbox or in the queue, and continues the run there. Another member without the permission, an API key and an administrator impersonating them may not. Unlike a platform call that always asks, anybody holding `approvals:decide` may still approve it as well as reject it. A call through a connection the organization owns keeps the queue's rule.
+
+The organization's `members_approve_own_accounts` switch decides this. It is on by default and sits with the other approval switches on the organization's members page. Changing it needs `approvals:decide` and is written to the audit log as `organization.own_account_approvals_changed`. Turning it off also takes the calls already waiting back to `approvals:decide`; turning it on applies to calls raised from then on. A voice call, an action pressed on an MCP App's page, a workflow's own MCP step and a native integration's account still wait for somebody holding `approvals:decide`, and so does waiving a whole chat's approvals.
 
 The card of such a call says what it does in names, read as the run's person when it parks: the agent, the attempt and its verdict, the skill fork or the agents a skill change moves, the dataset an eval runs on, the price it was quoted at. An accepted attempt is held to the one the card named. The raw arguments stay under Details, and a call whose records the person cannot read shows only those.
 
@@ -1971,7 +2042,8 @@ exactly those tools.
 The platform's MCP server lists what waits with `list_pending_approvals` and
 decides one with `decide_approval`. A connection made with a person's own key or
 sign-in decides exactly as that person could in the console: it needs
-`approvals:decide`, except for their own platform call, and the decision and its
+`approvals:decide`, except for their own platform call or a call through their own
+MCP account, and the decision and its
 audit entry are the same.
 
 An agent's own run never decides. Its credential is refused whatever permissions
@@ -2463,7 +2535,7 @@ So the audience is split by the permission rather than trimmed to it:
 | Recipient holds | Gets |
 | --- | --- |
 | `approvals:decide` | the request, with the link to the queue, whose run it is and, for up to three calls, what each does with excerpts of its arguments ([what is quoted](data-protection.md#outside-the-database)) |
-| nothing, but is the run's own person and the calls include their own platform call that always asks | the request, with the same detail and a link to the conversation it was asked in, or to their Inbox for a run asked in none, while that call waits |
+| nothing, but is the run's own person and the calls include their own platform call that always asks or one through their own MCP account | the request, with the same detail and a link to the conversation it was asked in, or to their Inbox for a run asked in none, while that call waits |
 | anything less | the _fact_: the run is held not failed, somebody who may decide approvals has to answer it, and nothing is asked of them. It names what each call does, its tool and account, never its arguments or whose run it is |
 
 Trimming instead would leave the one person definitely waiting on the run - the

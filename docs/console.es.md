@@ -1,5 +1,5 @@
 ---
-source_sha: "52df8182a145"
+source_sha: "66e1ebd7a37a"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -346,7 +346,7 @@ puedes abrir. Todos empiezan en **Me**:
 
 El Briefing personal alinea cada título y origen con sus acciones. Discover aparece justo debajo. Las visualizaciones recientes encajan sus imágenes en vistas previas centradas. Las preguntas respondidas dejan de esperar cuando el servidor inicia la continuación admitida. Un clic cierra los avisos descartables con una salida breve; los avisos de operaciones en curso siguen visibles.
 
-Las tarjetas de calidad, como **Agents that need attention** e **Improvements waiting for you**, siguen disponibles en la vista de organización mediante **Customize**. Las decisiones, los permisos y los enlaces de mejora no cambian. El contador personal incluye aprobaciones propias de herramientas, preguntas pendientes del chat y propuestas abiertas de Inbox.
+Las tarjetas de calidad, como **Agents that need attention** e **Improvements waiting for you**, siguen disponibles en la vista de organización mediante **Customize**. Las decisiones, los permisos y los enlaces de mejora no cambian. El contador personal incluye lo que **Inbox** guarda para ti: las aprobaciones que puedes decidir, las preguntas sin responder y las propuestas abiertas. Si una de tus propias ejecuciones espera a otra persona, el saludo lo indica aparte.
 
 La vista de la organización muestra las tarjetas que responden con datos,
 agrupadas en bandas. El resto - integraciones, canales, rutinas, sincronización
@@ -426,7 +426,7 @@ actuales. Fija una tarjeta en la barra lateral. Los elementos fijados y los
 recientes se guardan por cuenta, organización y navegador. El selector del
 chat muestra esos agentes primero y busca por nombre y descripción.
 
-La sección **Agents** de la barra lateral del chat muestra los agents que trabajan para ti: los que fijaste, los cinco que usaste más recientemente en las últimas dos semanas, los cinco que creaste y editaste en ese tiempo (también borradores) y cualquier agent con una ejecución en tu nombre. Primero el que más te necesita: esperándote, después detenido, trabajando, pensando, con una respuesta sin abrir y, al final, inactivo. Solo cuentan tus propias ejecuciones: los chats que empezaste, las rutinas que creaste y el trabajo que un agent delegó por ti. La ejecución de otra persona con un agent compartido aparece en la página del agent, no aquí.
+La sección **Agents** de la barra lateral del chat muestra los agents que trabajan para ti: los que fijaste, los cinco que usaste más recientemente en las últimas dos semanas, los cinco que creaste y editaste en ese tiempo (también borradores) y cualquier agent con una ejecución en tu nombre. Primero el que más te necesita: esperándote, después esperando a otra persona, detenido, trabajando, pensando, con una respuesta sin abrir y, al final, inactivo. Solo cuentan tus propias ejecuciones: los chats que empezaste, las rutinas que creaste y el trabajo que un agent delegó por ti. La ejecución de otra persona con un agent compartido aparece en la página del agent, no aquí.
 
 Muestra cada agente que trabaja, espera, se detuvo o tiene una respuesta lista, cada agente fijado y, si no, los tres primeros; el resto espera tras **N more agents**. La sección aparece mientras **Group chats by project** está activado; una lista simple de chats la omite. En **Filter and sort → Layout** puedes moverla debajo de los chats, ocultarla o mostrarla sobre una lista simple. Esa pestaña también oculta **Shared with you** y desactiva los encabezados por día. Su encabezado la pliega como los grupos de chats debajo, y la elección se recuerda junto con ellos.
 
@@ -791,7 +791,7 @@ tus notificaciones solo a ti. Si la conexión se corta, la consola funciona como
 
 Las salas compartidas, los chats de proyecto y las conversaciones compartidas para edición usan los turnos visibles en vez de checkpoints internos del modelo. Otro participante no hereda resultados privados de herramientas ni razonamiento de un autor anterior; si hace falta, el agente consulta de nuevo con las conexiones de la persona actual. La bifurcación de una fuente compartida también omite sus checkpoints internos. Los chats web privados y los mensajes directos conservan el historial estructurado del modelo.
 
-Los checkpoints privados quedan vinculados al agente, a los destinos resueltos de los modelos, incluidas las conexiones de respaldo, y a las cuentas, endpoints y generaciones de autorización MCP usados en el turno. Cambiar de agente, endpoint o conexión reconstruye el historial desde los mensajes visibles en lugar de enviar resultados ocultos anteriores a otro destinatario.
+Los checkpoints privados quedan vinculados al agente, a los destinos resueltos de los modelos, incluidas las conexiones de respaldo, a los destinos de cada segundo modelo que lee la conversación (cada [revisor del run](governance.md#run-reviewers), y un juez de llamadas o un [revisor de aprobaciones](governance.md#approval-reviewer) con `include_conversation`), y a las cuentas, endpoints y generaciones de autorización MCP usados en el turno. Cambiar de agente, endpoint o conexión reconstruye el historial desde los mensajes visibles en lugar de enviar resultados ocultos anteriores a otro destinatario.
 
 Los checkpoints antiguos sin esta información también usan la transcripción visible. Una ejecución en espera no puede reanudarse si cambia su destino: restaure la configuración original o inicie un turno nuevo. Las ejecuciones pausadas antes de registrar el destinatario deben reiniciarse.
 
@@ -962,9 +962,9 @@ cualquier chat: queda en una cola encima del cuadro de texto y sale cuando termi
 el run. Arrastra un mensaje de la cola, o usa sus flechas, para cambiar el orden.
 **Send now** lo envía en cambio a la tarea en curso - el agent lo lee en su
 siguiente paso y corrige el rumbo sin empezar de nuevo, y aparece en la
-conversación donde llegó. Un mensaje con archivos siempre espera la respuesta.
-Slack, Telegram y Mattermost mantienen su propio comportamiento, descrito en
-[Canales](channels.md).
+conversación donde llegó, con el nombre de quien lo envió. Un mensaje con archivos
+siempre espera la respuesta. Slack, Telegram y Mattermost mantienen su propio
+comportamiento, descrito en [Canales](channels.md).
 
 **Irte mientras responde.** No tienes que esperar. Cierra la pestaña, sal de la
 app o abre otra conversación, y el agente termina la respuesta solo: llega a la
@@ -1169,8 +1169,16 @@ Los avisos del dictado aparecen sobre el editor: la petición de permiso, un mic
 ausente, los últimos 30 segundos, cinco segundos sin sonido, una grabación de
 menos de un segundo (no se envía), una grabación detenida en el límite y cada
 fallo. Cuántas palabras se insertaron se anuncia al lector de pantalla en lugar
-de mostrarse, porque las palabras están en el cuadro. Una grabación que no se
-pudo transcribir se guarda hasta que pulses **Retry** o **Discard**.
+de mostrarse, porque las palabras están en el cuadro.
+
+Una grabación que falló por un motivo que reenviarla puede resolver - un error o
+un tiempo de espera agotado del proveedor, la red, el límite por minuto - se
+guarda hasta que pulses **Retry** o **Discard**. Cualquier otro fallo no guarda
+nada. La mayoría fallaría de la misma forma otra vez: no se oyó voz, una
+grabación demasiado grande, el dictado sin configurar o mal configurado, como
+cuando un servidor de transcripción no responde en JSON. Una grabación rechazada
+porque se cerró tu sesión o no puedes dictar a ese agente tampoco se guarda:
+vuelve a grabar cuando hayas iniciado sesión o tengas acceso.
 
 El brillo alrededor del cuadro de una página alojada mientras hablas sigue a **Voice glow** en
 **Settings → Profile → Appearance**, junto al tema y a **Motion**: **Vivid**,
@@ -1429,6 +1437,8 @@ El botón del tablero, en la parte superior de la lista, abre el **Chat board**:
 
 ### Salas { #rooms }
 
+Las salas están habilitadas de forma predeterminada. Los propietarios y administradores pueden desactivar **Salas** en los ajustes de gobernanza de la organización. Esto suspende el acceso a todas las salas, incluida **Global**, y a los mensajes directos, y los oculta en la consola y en la búsqueda. Al volver a activarlas, se recuperan las mismas salas, el historial de mensajes y el estado de lectura, según las reglas habituales de retención y pertenencia.
+
 Una sala es una conversación que las personas comparten por pertenencia. **Salas** tiene su propio lugar en la navegación, en `/room`, separado de tus chats con agentes en `/chat`. La lista muestra las salas en las que estás. Un candado marca una sala privada. Un enlace que abría una sala en el chat sigue funcionando y lleva a la sala.
 
 Una sola búsqueda encuentra una sala o una persona por su nombre. **Filter and sort**, junto al encabezado, muestra solo las salas abiertas o privadas y las ordena por nombre, mensajes sin leer o menciones. La elección se guarda para tu cuenta en este navegador, aparte de la lista de chats. En el móvil la lista ocupa la pantalla y la flecha de una sala abierta vuelve a ella.
@@ -1438,7 +1448,7 @@ Una sola búsqueda encuentra una sala o una persona por su nombre. **Filter and 
 - El menú de una sala en la lista tiene **Miembros**: todos los que están en ella, y **Salir de la sala**. Su propietario también añade y quita personas ahí, y en **Ajustes** cambia el nombre, la descripción y la visibilidad, o la archiva.
 - **Mute notifications**, en el menú de una sala, evita que sus mensajes lleguen a tu móvil y a tu navegador. La sala sigue mostrando cuántos no has leído, sin sumarlos al número junto a **Rooms**, y un mensaje que te nombra se avisa igualmente. La sala **Global** empieza silenciada para todos. Consulta [push](mobile.md#push).
 
-**Global** es la sala de toda la organización, marcada con un globo terráqueo y siempre al principio de la lista. Existe desde el primer día de la organización y todos están en ella: unirte a la organización te añade a la sala, y dejarla te saca de ella. Una organización personal la recibe con su segundo miembro. Nadie puede salir por su cuenta ni ser expulsado de ella, y no se puede hacer privada ni archivar. Sus propietarios, al principio los de la organización, pueden cambiar el nombre y la descripción.
+**Global** es la sala de toda la organización, marcada con un globo terráqueo y siempre al principio de la lista. Existe desde el primer día de la organización y todos están en ella: unirte a la organización te añade a la sala, y dejarla te saca de ella. Una organización personal la recibe con su segundo miembro. Nadie puede salir por su cuenta ni ser expulsado de ella, y no se puede hacer privada ni archivar. Sus propietarios, al principio los de la organización, pueden cambiar el nombre y la descripción. La pertenencia a Global y sus propietarios siguen los cambios de la organización mientras las salas están desactivadas. Los avisos de entrada y salida se suspenden durante ese tiempo.
 
 Una sala dice quién se ha unido y quién ha salido en una línea discreta entre los mensajes; varias personas que llegan juntas comparten línea. Estas líneas no cuentan como no leídas, y los agentes consultados en la sala no las ven.
 
@@ -1572,9 +1582,9 @@ Los selectores de fuente de rutinas y workflows también enlazan a las fuentes d
 eventos. Se siguen aplicando las preferencias explícitas de navegación, tanto
 las del rol de la organización como las personales.
 
-**Knowledge** está abierto por defecto e incluye Knowledge bases, Tables, Skills,
+**Knowledge** comienza plegado e incluye Knowledge bases, Tables, Skills,
 Context y Documents. Se recuerda la elección manual de abrirlo o cerrarlo.
-**Monitoring** reúne Activity y Background work y comienza plegado.
+**Monitoring** reúne Activity y Background work y también comienza plegado.
 
 **Connections** (MCP servers, Channels, Remote agents, Vault, Sandboxes) y
 **Organization** (Organizations, Groups) siguen siendo plegables y recuerdan la
@@ -1642,7 +1652,7 @@ Los accesos guardados del navegador usan un panel compacto de ancho completo, si
 
 ## Idiomas { #languages }
 
-La consola habla inglés, polaco, alemán, turco, francés, neerlandés, portugués de Brasil ucraniano, vietnamita, chino simplificado y chino tradicional. La primera
+La consola habla inglés, polaco, alemán, turco, francés, neerlandés, portugués de Brasil ucraniano, vietnamita, chino simplificado, chino tradicional, búlgaro, italiano y rumano. La primera
 tarjeta del recorrido ofrece todos los idiomas, y
 el menú de la cuenta cambia el idioma en cualquier momento; la elección se guarda
 en tu cuenta, así que la consola se abre en él en cada dispositivo en el que
@@ -1651,7 +1661,7 @@ Pedir una respuesta en otro idioma no cambia por sí solo este ajuste de la cuen
 
 Las respuestas respetan los requisitos explícitos de idioma en las instrucciones del agente y las peticiones explícitas del usuario según su prioridad. En los demás casos siguen el mensaje actual del usuario; si es ambiguo, mantienen el idioma ya establecido de la conversación. El idioma guardado en la cuenta solo sirve como alternativa para un saludo breve o ambiguo sin idioma establecido: no convierte una petición claramente escrita en polaco en una respuesta en inglés. Los documentos fuente y las salidas de herramientas no eligen el idioma de la respuesta.
 
-En ucraniano y en ambos tipos de chino, los controles de cookies están traducidos y los documentos legales se muestran en inglés.
+En ucraniano, búlgaro, italiano, rumano y en ambos tipos de chino, los controles de cookies están traducidos y los documentos legales se muestran en inglés.
 
 Las palabras del producto - agent, skill, run, budget, MCP y el
 resto de la lista de [traducir](howto/translate.md) - siguen en inglés en todos

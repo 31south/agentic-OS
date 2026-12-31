@@ -54,7 +54,7 @@ import asyncio
 import hashlib
 import json
 import logging
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import AsyncGenerator, Awaitable, Callable, Collection, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass, field, replace
@@ -275,6 +275,7 @@ from app.agents.mcp import (
     unreachable_briefing,
 )
 from app.agents.mcp_apps import McpAppRecord
+from app.agents.member_assertion import MemberSource
 from app.agents.model_context import ModelContextCheck, checking_model_context
 from app.agents.model_resolver import ModelRequestSpec, ResolvedCredential
 from app.agents.native_model_spec import NATIVE_RUNTIME_LABELS, NativeModelSpec
@@ -356,6 +357,7 @@ from app.core.logfire_setup import tracing_person
 from app.core.memory_keys import room_owner_key
 from app.core.permissions import Perm, Scope
 from app.core.redaction import scrubbed
+from app.core.run_stop import RunAbandoned, RunStopped
 from app.core.secret_kinds import ApiKeySecret, StorableSecret
 from app.core.tool_identity import ToolIdentity
 from app.core.update_gate import require_admission
@@ -512,6 +514,7 @@ from app.services.message_history import (
     without_standing_instructions,
 )
 from app.services.mirage_mounts import MirageMountService
+from app.services.model_member import RunModelMember
 from app.services.model_outputs import model_outputs, not_chat_refusal
 from app.services.model_profile import ModelProfileService, reaches_a_sign_in
 from app.services.notifications import NotificationService
@@ -1419,6 +1422,11 @@ class PausedRunState(BaseModel):
             "continued after an approval stays under it"
         ),
     )
+    unpriced_usage_is_off_cap: bool = Field(
+        default=False,
+        exclude_if=lambda flag: not flag,
+        description="Whether all unpriced usage was outside the dollar cap, as with remote A2A",
+    )
     output_schema: dict[str, Any] | None = Field(
         default=None,
         description=(
@@ -1517,6 +1525,8 @@ class ParkedApproval:
     """Only the agent's tool policy parked it - see `ApprovalRequest.gated_by_spec_alone`."""
     platform_call: bool = False
     """One of the platform's own tools - see `ApprovalRequest.platform_call`."""
+    own_account: bool = False
+    """Acts through its person's own MCP account - see `ApprovalRequest.own_account`."""
     standing: bool = False
     """Whether this was granted by standing consent rather than parked.
 
@@ -1773,6 +1783,7 @@ class ApprovalChannel:
                 tool_id=request.tool_name,
                 always_asks=request.always_asks,
                 platform_call=request.platform_call,
+                person_may_answer=False,
                 person_id=person.user_id,
                 content_hidden=False,
             ):
@@ -1963,6 +1974,7 @@ class ApprovalChannel:
                 always_asks=request.always_asks,
                 gated_by_spec_alone=request.gated_by_spec_alone,
                 platform_call=request.platform_call,
+                own_account=request.own_account,
                 standing=consenting is not None,
                 routine_consented_by=request.routine_consented_by,
                 tool_consented_by=consenting,
@@ -2987,14 +2999,39 @@ def _destinations(model: ModelRequestSpec) -> list[dict[str, object]]:
     ]
 
 
-def _conversation_judge(
+def _conversation_recipients(
     spec: AgentSpec, models: Mapping[UUID, ModelRequestSpec]
-) -> ModelRequestSpec | None:
-    """The tool-call judge's resolved model, when the judge is shown the conversation."""
+) -> dict[str, object]:
+    """The destinations of every second model the run shows its conversation to.
+
+    Each run reviewer reads the conversation; the tool-call judge and the approval
+    reviewer read it only with `include_conversation`. A model that did not resolve
+    is left out, as the run leaves it out.
+    """
+    recipients: dict[str, object] = {}
     judge = spec.tool_call_judge
-    if judge is None or not judge.include_conversation or judge.model_profile_id is None:
-        return None
-    return models.get(judge.model_profile_id)
+    if judge is not None and judge.include_conversation and judge.model_profile_id is not None:
+        model = models.get(judge.model_profile_id)
+        if model is not None:
+            recipients["judge_destinations"] = _destinations(model)
+    reviewers = {
+        reviewer.name: _destinations(models[reviewer.model_profile_id])
+        for reviewer in spec.reviewers
+        if reviewer.model_profile_id is not None and reviewer.model_profile_id in models
+    }
+    if reviewers:
+        recipients["reviewer_destinations"] = reviewers
+    approval = spec.approval_reviewer
+    if (
+        approval is not None
+        and approval.include_conversation
+        and approval.model_profile_id is not None
+        and approval.model_profile_id in models
+    ):
+        recipients["approval_reviewer_destinations"] = _destinations(
+            models[approval.model_profile_id]
+        )
+    return recipients
 
 
 def _history_provenance(
@@ -3003,12 +3040,12 @@ def _history_provenance(
     model: ModelRequestSpec,
     user_id: UUID | None,
     *,
-    judge: ModelRequestSpec | None = None,
+    recipients: Mapping[str, object] | None = None,
 ) -> HistoryProvenance:
     """Bind replay to resolved configuration without reading or retaining credential values.
 
-    `judge` is a second recipient of the conversation - the tool-call judge's model,
-    when it reads the conversation - so its destinations bind replay as the agent's do.
+    `recipients` are the other models shown the conversation, from
+    `_conversation_recipients`, so their destinations bind replay as the agent's do.
     """
     configuration: dict[str, object] = {
         "spec": spec.model_dump(mode="json"),
@@ -3020,8 +3057,8 @@ def _history_provenance(
     }
     if model.fallbacks:
         configuration["fallback_params"] = [dict(entry.params) for entry in model.fallbacks]
-    if judge is not None:
-        configuration["judge_destinations"] = _destinations(judge)
+    if recipients:
+        configuration.update(recipients)
     return HistoryProvenance(
         agent_id=agent_id,
         mcp_destination_digest=_mcp_destination_digest({}) if not spec.mcp_servers else None,
@@ -4204,6 +4241,9 @@ class _Delegation:
     asks before every write where the run's input quotes other people."""
     personal_mcp: _PersonalMcpDelegation | None = None
     identity_subject: McpIdentitySubject | None = None
+    model_member: MemberSource | None = None
+    """Whom the run's model requests are for: the run's member at every level of
+    the tree, so a delegate's gateway is told the same person its caller's is."""
     personal_models_blocked: bool = False
     """Public input, voice or a local model replacement cannot spend personal keys."""
     output_screen: ScreenedStream | None = None
@@ -4426,6 +4466,7 @@ def _delegate_builder(
             # models `_reviewers` leaves each one out, and an agent reviewed when
             # called directly would run unreviewed as a delegate.
             reviewer_models=reviewer_models,
+            model_member=delegation.model_member,
             # The person waiting on the parent is the person a delegate has to
             # ask, so the gate reaches the same queue rather than refusing
             # because a delegation has no channel of its own.
@@ -4537,8 +4578,10 @@ class RoutineBudgetSpent(BudgetExceeded):
         )
 
 
-def _spend_already_booked(run: AgentRun, *, parked_at: datetime) -> SpendEntry:
-    """A resumed run's opening balance, as one ledger entry.
+def _spend_already_booked(
+    run: AgentRun, *, parked_at: datetime, unpriced_usage_is_off_cap: bool = False
+) -> tuple[SpendEntry, ...]:
+    """A resumed run's opening balance.
 
     A resumed run keeps its own row, so its ledger has to start with what the
     run already spent. Otherwise finishing it would overwrite the cost with only
@@ -4548,15 +4591,37 @@ def _spend_already_booked(run: AgentRun, *, parked_at: datetime) -> SpendEntry:
     Booked when the run parked: an hourly cap counts it only while that is still
     the current hour.
     """
-    return SpendEntry(
+    balance = SpendEntry(
         model_name=run.model_label or "unknown",
         input_tokens=run.input_tokens,
         output_tokens=run.output_tokens,
         cache_read_tokens=run.cache_read_tokens or 0,
         cache_write_tokens=run.cache_write_tokens or 0,
         cost_usd=run.cost_usd,
-        priced=not run.cost_is_partial,
+        priced=not run.cost_is_partial or unpriced_usage_is_off_cap,
         booked_at=parked_at,
+    )
+    if not unpriced_usage_is_off_cap:
+        return (balance,)
+    # Keep known spend in the cap and carry the partial-cost flag separately.
+    return (
+        balance,
+        SpendEntry(
+            model_name=balance.model_name,
+            input_tokens=0,
+            output_tokens=0,
+            cost_usd=Decimal(0),
+            priced=False,
+            booked_at=parked_at,
+            counts_toward_cap=False,
+        ),
+    )
+
+
+def _unknown_spend(model_name: str) -> SpendEntry:
+    """An entry that costs nothing and makes the run's total a floor."""
+    return SpendEntry(
+        model_name=model_name, input_tokens=0, output_tokens=0, cost_usd=Decimal(0), priced=False
     )
 
 
@@ -5910,7 +5975,7 @@ class AgentRunnerService:
                 spec,
                 model_spec,
                 provenance_user_id,
-                judge=_conversation_judge(spec, reviewer_models),
+                recipients=_conversation_recipients(spec, reviewer_models),
             )
         )
         if model_spec is not None and expected_history_provenance is not None:
@@ -6094,12 +6159,14 @@ class AgentRunnerService:
                 resources["channel_actions"] = channel_actions
         completion_judge = await self._completion_judge(models_ctx, spec, surface=surface)
         step_profile = _browser_step_profile(spec)
-        if step_profile is not None:
-            # Built here, where the vault and the session are: a fast model for
-            # `browse_web`'s steps, which are most of a browse's time.
-            resources[BROWSER_STEP_MODEL_RESOURCE] = (
-                await self.models.resolve(models_ctx, profile_id=step_profile)
-            ).build()
+        # Resolved here, where the vault and the session are, and built once the run
+        # knows whom its requests are for: a fast model for `browse_web`'s steps,
+        # which are most of a browse's time.
+        step_model = (
+            None
+            if step_profile is None
+            else await self.models.resolve(models_ctx, profile_id=step_profile)
+        )
         # Read off the run on a resume, so a continuation reaches the systems
         # the run began on.
         test_connections = await self._test_connections(
@@ -6847,7 +6914,7 @@ class AgentRunnerService:
                         spec,
                         model_spec,
                         provenance_user_id,
-                        judge=_conversation_judge(spec, reviewer_models),
+                        recipients=_conversation_recipients(spec, reviewer_models),
                     ),
                     resolved.sources,
                 )
@@ -7136,6 +7203,39 @@ class AgentRunnerService:
         # Who the run is about, for its deps and its delegates'. A run that is its agent
         # names nobody: a decider resuming it is a member, and `ctx` is theirs.
         audience_user_id = None if runs_as_agent else owner_user_id or ctx.user_id
+        # Whether an administrator started this run as its person: stated by a
+        # resume from the stored terms, otherwise read from the request that is
+        # starting it or the workflow dispatch it runs inside - the only places
+        # that still know. Carried on the deps and the admitted terms, because
+        # the ambient request state is gone in a spawned task, a worker and a
+        # run resumed after an approval.
+        impersonated = (
+            impersonated
+            or current_impersonator() is not None
+            or (dispatching is not None and dispatching.impersonated)
+        )
+        # The run's own person. On a resume that is `owner_user_id` alone, never
+        # the approver's `ctx.user_id`: a run whose member was deleted lost its
+        # owner to `SET NULL`, and the approver releasing it must not fill the gap.
+        run_person = run_person_for(
+            user_id=owner_user_id if existing_run is not None else audience_user_id,
+            subject_is_publisher_fallback=subject_is_publisher_fallback,
+            surface=surface,
+            public_origin=public_origin,
+        )
+        # Whom the run's model requests are for, for a profile that tells its gateway:
+        # one for the whole run, so its delegates' requests name the same member.
+        model_member = RunModelMember(
+            organization_id=ctx.organization_id,
+            run_id=run.id,
+            agent_id=agent.id,
+            person_id=run_person,
+            impersonated=impersonated,
+        )
+        if step_model is not None:
+            resources[BROWSER_STEP_MODEL_RESOURCE] = replace(
+                step_model, member=model_member
+            ).build()
         runtime = await self._delegation_runtime(
             ctx,
             allow_mcp_apps=interactive_chat,
@@ -7160,6 +7260,7 @@ class AgentRunnerService:
             personal_mcp_user_id=personal_mcp_user_id,
             personal_mcp=personal_mcp,
             identity_subject=identity_subject,
+            model_member=model_member,
             sender_present=sender_present,
             resources=resources,
             approvals=channel,
@@ -7211,26 +7312,6 @@ class AgentRunnerService:
                 or await self._read_by_others(ctx, conversation_id),
             ),
             quotes_others=quotes_others,
-        )
-        # Whether an administrator started this run as its person: stated by a
-        # resume from the stored terms, otherwise read from the request that is
-        # starting it or the workflow dispatch it runs inside - the only places
-        # that still know. Carried on the deps and the admitted terms, because
-        # the ambient request state is gone in a spawned task, a worker and a
-        # run resumed after an approval.
-        impersonated = (
-            impersonated
-            or current_impersonator() is not None
-            or (dispatching is not None and dispatching.impersonated)
-        )
-        # The run's own person. On a resume that is `owner_user_id` alone, never
-        # the approver's `ctx.user_id`: a run whose member was deleted lost its
-        # owner to `SET NULL`, and the approver releasing it must not fill the gap.
-        run_person = run_person_for(
-            user_id=owner_user_id if existing_run is not None else audience_user_id,
-            subject_is_publisher_fallback=subject_is_publisher_fallback,
-            surface=surface,
-            public_origin=public_origin,
         )
 
         async def open_agent_executor(db: AsyncSession, actor: Principal) -> OpenWorkspace | None:
@@ -7370,6 +7451,7 @@ class AgentRunnerService:
                     resources=resources,
                     secrets=secrets,
                     reviewer_models=reviewer_models,
+                    model_member=model_member,
                     extra_toolsets=[*(extra_toolsets or []), *spec_toolsets],
                     request_approval=channel,
                     gate_every_tool=approval_mode is ApprovalMode.ASK_ALL,
@@ -7574,6 +7656,7 @@ class AgentRunnerService:
             resources=resources,
             secrets=secrets,
             reviewer_models=reviewer_models,
+            model_member=model_member,
             extra_toolsets=[
                 *(extra_toolsets or []),
                 *spec_toolsets,
@@ -7652,7 +7735,9 @@ class AgentRunnerService:
             workspace=workspace,
             project_workspace=project_workspace,
             hand_off=hand_off,
-            completion_judge=completion_judge,
+            completion_judge=None
+            if completion_judge is None
+            else replace(completion_judge, member=model_member),
             earlier_attachments_checked=(
                 checked_earlier
                 and workspace is not None
@@ -7766,6 +7851,7 @@ class AgentRunnerService:
         routine_sources: dict[UUID, McpSourceIdentity] | None = None,
         personal_mcp: _PersonalMcpDelegation | None = None,
         identity_subject: McpIdentitySubject | None = None,
+        model_member: MemberSource | None = None,
         with_the_person: bool,
         read_alone: bool,
         quotes_others: bool,
@@ -7805,6 +7891,8 @@ class AgentRunnerService:
                 exactly as its parent's is.
             answering_call: The call the tree works for, when it is a call's
                 text twin that delegates (#54): see `_Delegation.answering_call`.
+            model_member: Whom the run's model requests are for, shared by every
+                delegate: see `_Delegation.model_member`.
             with_the_person: The run's own audience terms for its MCP servers,
                 held by every delegate: see `_Delegation.with_the_person`.
             read_alone: As `with_the_person`.
@@ -7841,6 +7929,7 @@ class AgentRunnerService:
             personal_mcp_user_id=personal_mcp_user_id,
             personal_mcp=personal_mcp,
             identity_subject=identity_subject,
+            model_member=model_member,
             sender_present=sender_present,
             approvals=approvals,
             budget=budget,
@@ -9255,6 +9344,7 @@ class AgentRunnerService:
                 account=parked.account,
                 always_asks=parked.always_asks,
                 platform_call=parked.platform_call,
+                own_account=parked.own_account,
                 subagent_name=parked.subagent,
                 # Null when the delegate's agent was deleted after the call was
                 # parked: the record of what it was authorised to do outlives it.
@@ -9716,6 +9806,7 @@ class AgentRunnerService:
         so a run that parked mid-plan resumes with the steps it had rather than an
         empty list. Empty for a run without the capability.
         """
+        ledger = prepared.built.ledger
         return paused_state.model_copy(
             update={
                 # What the request asked for, recorded here for the same reason
@@ -9728,6 +9819,9 @@ class AgentRunnerService:
                 "history_provenance": prepared.history_provenance,
                 "output_schema": prepared.output_schema,
                 "run_limit_usd": prepared.run_limit_usd,
+                "unpriced_usage_is_off_cap": (
+                    ledger.has_unpriced_models and not ledger.has_unpriced_cap_usage
+                ),
                 "delegated_approvals": {
                     str(parked.approval_id): parked.task_id
                     for parked in prepared.approvals.requested
@@ -10287,6 +10381,7 @@ class AgentRunnerService:
                         ctx,
                         always_asks=approval.always_asks,
                         platform_call=approval.platform_call,
+                        person_may_answer=approval.person_may_answer,
                         person_id=run.user_id,
                     ),
                     may_approve=may_approve(
@@ -10294,6 +10389,7 @@ class AgentRunnerService:
                         tool_id=approval.tool_id,
                         always_asks=approval.always_asks,
                         platform_call=approval.platform_call,
+                        person_may_answer=approval.person_may_answer,
                         person_id=run.user_id,
                         content_hidden=bool(hidden),
                     ),
@@ -10710,7 +10806,10 @@ class AgentRunnerService:
         prepared.room_poll = polling
         prepared.output_schema = state.output_schema
         prepared.run_limit_usd = ceiling
-        prepared.built.ledger.book(_spend_already_booked(run, parked_at=parked_at))
+        for entry in _spend_already_booked(
+            run, parked_at=parked_at, unpriced_usage_is_off_cap=state.unpriced_usage_is_off_cap
+        ):
+            prepared.built.ledger.book(entry)
         # What the run made before parking is still its own: the starting image a
         # parked `generate_video` names was drawn earlier in this same run.
         prepared.admitted_as.conversation_task_id = state.admitted_as.conversation_task_id
@@ -11612,6 +11711,7 @@ class AgentRunnerService:
         routed through here, sets the same boundary.
         """
         from app.services.conversation_tasks import ConversationTaskStopped, task_execution
+        from app.services.workflow_execution.agent_stop import run_stoppable
 
         status = RunStatus.FAILED
         error: str | None = None
@@ -11670,12 +11770,18 @@ class AgentRunnerService:
                         prepared.run.id,
                     ),
                 ):
-                    result = await self._answer(
-                        prepared,
-                        user_prompt=user_prompt,
-                        message_history=message_history,
-                        deferred_tool_results=deferred_tool_results,
-                        stream=stream,
+                    # Only the agent's own loop is what a workflow stop cancels, so
+                    # everything below still settles the run (#4519).
+                    result = await run_stoppable(
+                        prepared.run.id,
+                        partial(
+                            self._answer,
+                            prepared,
+                            user_prompt=user_prompt,
+                            message_history=message_history,
+                            deferred_tool_results=deferred_tool_results,
+                            stream=stream,
+                        ),
                     )
                 # `new_messages`, not `all_messages`: a resumed run is handed
                 # everything up to the park as history, and the wider list would
@@ -11753,11 +11859,20 @@ class AgentRunnerService:
                 status = RunStatus.CANCELLED
                 error = "This background topic is no longer active."
                 finished_cleanly = True
-            except asyncio.CancelledError:
+            except RunStopped as exc:
+                status = RunStatus.CANCELLED
+                error = str(exc)
+                if exc.abandoned:
+                    # What the task left behind may still spend is never booked.
+                    prepared.built.ledger.book(_unknown_spend(prepared.built.model_label))
+                finished_cleanly = True
+            except asyncio.CancelledError as exc:
                 # The caller went away, or a delegation this run sits under was
                 # stopped. Cancelled is not failed, and the tokens spent up to here
                 # were still spent.
                 status = RunStatus.CANCELLED
+                if isinstance(exc, RunAbandoned):
+                    prepared.built.ledger.book(_unknown_spend(prepared.built.model_label))
                 logger.info("Run %s cancelled", prepared.run.id)
                 raise
             except BudgetExceeded as exc:
@@ -11847,6 +11962,11 @@ class AgentRunnerService:
                             model_label=prepared.built.model_label,
                             mcp_origins=prepared.mcp_origins,
                             draft_tools=draft_tool_names(prepared.spec),
+                            impersonated=prepared.built.deps.impersonated,
+                            # A visitor's run is known by its publisher fallback; one
+                            # with nobody behind it otherwise had an outsider's input.
+                            public_origin=prepared.built.deps.run_person is None
+                            and not prepared.run.initiated_by_publisher_fallback,
                             # The last request's own size, for the anchor a replayed history
                             # is measured against - see `build_message_history`.
                             context_used_tokens=prepared.built.context.latest,
@@ -12383,7 +12503,8 @@ class AgentRunnerService:
         - `reactions` are the emoji people put on the turn, grouped as the chat
           shows them. They are not ratings and count for nothing in quality
           numbers; Activity shows them beside the thumbs so a reader sees what
-          the people in the chat said about the answer.
+          the people in the chat said about the answer. A reader without
+          `members:view` gets every count and no other member's name.
 
         Every id in `message_ids` gets an entry, so a caller can attach the result
         to each turn without a membership test; a turn nobody rated maps to
@@ -12405,7 +12526,12 @@ class AgentRunnerService:
         comments = await message_rating_repo.get_down_rating_comments_for_messages(
             self.db, message_ids=message_ids
         )
-        reactions = await reactions_by_message(self.db, message_ids, ctx.user_id)
+        reactions = await reactions_by_message(
+            self.db,
+            message_ids,
+            ctx.user_id,
+            names_others=PrincipalService.holds(ctx, Perm.MEMBERS_VIEW),
+        )
         return {
             message_id: {
                 "user_rating": user_ratings.get(message_id),

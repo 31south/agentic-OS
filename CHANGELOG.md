@@ -19,6 +19,352 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+## [1.137.0] - 2026-12-31
+
+### Added
+
+- Use [AI API (aiapi.network)](docs/models.md#hosted) as an OpenAI-compatible
+  provider with a vault key and the default endpoint or your own URL. The model
+  picker lists the text models available to that key. Set token prices on the
+  profile to use a spending limit.
+
+### Fixed
+
+- An agent's step in the desktop app's browser no longer fails at random on macOS
+  with "Execution context was destroyed" while the page stays the same. The app
+  told a new page by a clock that can move, and now looks at the page itself.
+- Two open tabs no longer ask who is signed in over and over. After a sign-in in
+  one tab, the other could keep them both checking, dozens of times a second, and
+  a new tab stayed on **Checking authentication...** until the old one was
+  closed. (#4540)
+- A workflow run that ended while its page was loading shows its final steps. It
+  could read **Succeeded** with "0 steps done" until the page was reloaded.
+- [Data protection](docs/data-protection.md) says what nightly suggestions have
+  read, sent to the model and kept since 1.90.0. That is the person's whole chat
+  history with the agents' answers and other people's words, not only their
+  recent requests. If your privacy notice follows that page, check it. (#4500)
+- A routine that runs while a person's nightly suggestions are being written no
+  longer makes the platform drop them and pay for them again. With a routine that
+  ran every few minutes this could repeat until the person's monthly proactivity
+  limit was used up, and nothing was delivered. When something the suggestions
+  rely on does change, they are still dropped and written again, now three times
+  in a row at most. (#4502)
+- Nightly suggestions do not take a routine's prompts for the person's own requests
+  in a chat forked from the routine's shared history, nor in that history after its
+  runs were deleted. They could propose a routine that the person already has. What
+  the person adds to such a chat is still read. (#4499)
+- Figma's entry in the MCP catalog says that AgenticOS cannot sign in there. Figma
+  only accepts clients listed in its own catalog, so automatic registration, an
+  OAuth app of your own and a personal access token are all refused. (#4506)
+
+### Security
+
+- Nightly suggestions no longer send the prompt of a routine to the suggestions
+  model when the input [guardrail](docs/reference/capabilities.md#guardrails) of
+  its agent refuses that prompt. That model has no guardrails of its own, and
+  since 1.90.0 it received such prompts. It now gets the routine's name and its
+  schedule or event, without the prompt. This covers every routine a person can
+  see, other people's included. See
+  [Proactive work](docs/governance.md#proactive-work). (#4499)
+- The same goes for a task that names an agent. When the input guardrail of that
+  agent refuses its text, or when the agent is gone, nightly suggestions get the
+  task's status and dates, without its title and description. The Inbox finding
+  about the task goes out without its title too. (#4499)
+- Nightly suggestions read a chat message, a routine's prompt or a task given to
+  an agent the way the input guardrail of that agent leaves it. What the guardrail
+  redacts, such as an email address or a key, went to the suggestions model as
+  typed and could be quoted in a saved suggestion. The title of a chat that waits
+  for an answer is no longer sent either, because it is the first words typed
+  there. Each person's next look reads the affected chats again and replaces their
+  open suggestions. The ones they already accepted or dismissed keep their quotes.
+  (#4499)
+- Memory maintenance also reads a person's message the way the input guardrail of
+  the agent it was sent to left it. What was remembered earlier stays as it is: the
+  person can read it under **Settings → Memory** and delete it. (#4499)
+
+## [1.136.0] - 2026-12-31
+
+### Added
+
+- An `openai_compatible` model profile can tell your own gateway which member
+  each request is for, so it can count, limit and log usage per person
+  (`member_assertion` on the profile). Every request carries a fresh HS256 JWT
+  in a header you choose, signed with a vault key of the new kind
+  `member_assertion_key`, naming the run's person by platform id or by OIDC
+  subject; their verified email goes too only where the profile sets
+  `include_email`, off by default. A run for nobody sends no assertion, or
+  the agent's owner's if the profile says so; a run on a person's own model
+  key and the background runs of proactivity and memory maintenance carry it
+  too. An optional `audience` adds an `aud` claim naming the gateway, and a
+  profile whose own `extra_headers` already send the assertion's header is
+  refused. A profile copied with an exported agent keeps its assertion: its
+  signing key travels as a vault reference the importer maps, and skipping
+  that key refuses the copy. Off unless set. See
+  [Tell a gateway who each request is for](docs/models.md#member-assertions).
+- The desktop app's first-run setup and the macOS widget speak **French**.
+  French system preferences select it, and the choice carries over to the
+  console.
+- **SupaBird** in the MCP server catalog: write, schedule and cross-post to X,
+  LinkedIn, Threads, Bluesky, Instagram, TikTok and Facebook Pages, and read how
+  posts performed. It needs a paid SupaBird account, and posts are published for
+  real.
+- Choose **Nodecode Cyber v1** in **Add model**. Agent runs use a vault key. Set
+  custom prices on the profile to use dollar budgets.
+- **Stop agent** on a running workflow step stops that step's agent and leaves
+  the rest of the run going. Over the API it is `POST
+  /api/v1/workflow-runs/{id}/steps/{node_run_id}/stop`. The step fails with
+  `AGENT_STOPPED` and is not retried. See [Running a
+  workflow](docs/workflows.md#running-a-workflow). (#4519)
+
+### Changed
+
+- The API and the job worker no longer stop for most of a second when Python
+  collects garbage. A full collection skips what the process created at its
+  startup, about 3 million objects. (#4424)
+
+### Fixed
+
+- Read the tables of a Word document attached to a chat. Only its paragraphs were
+  extracted, and nothing said that a table was missing. Tables now appear in
+  document order as markdown tables. Text inside content controls, such as form
+  fields and an automatic table of contents, is read too.
+- The French console no longer falls back to English on recent screens: first
+  setup, public WhatsApp lines, connected accounts, subscription accounts,
+  external ACP agents, key coverage and invitations among them. French text
+  that still described earlier behaviour is brought up to date, and the chat's
+  cost counter no longer shows the currency symbol twice.
+- An agent with a budget in dollars finishes its run after it hands work to a
+  remote A2A agent, or to a coding agent on a person's own computer that uses
+  the person's own sign-in. Before, the next model request was refused, because
+  nobody knew what the other agent had cost. The run's cost is still marked as a
+  minimum. A local coding agent on a vault key still counts, so the next request
+  under a dollar budget is refused. (#4501)
+- Cancelling a workflow, or its running out of budget, now stops the agent a
+  step is running. The agent used to keep calling its model and tools, and to
+  hold a worker for up to three hours. Its worker now cancels it and its MCP
+  request in flight, waits up to 30 seconds, and records what it spent. If a
+  call that may have changed something was cut off, the step ends as uncertain
+  and the call is not repeated. (#4519)
+- The first and the last date under a chart are readable in full on the
+  dashboard, in background jobs and in the pass rate of evals. A label with an
+  hour lost its first digit, so `12/22` read as `2/22`. (#4417)
+- An entry for a run without a conversation opens that run in Activity in the
+  desktop app. It opened "Page not found". (#4405)
+- A screen reader hears the cost of a conversation with one currency sign in
+  French, Dutch, Portuguese, Ukrainian and Vietnamese. (#4404)
+- The message about a started knowledge gap check, and the docs, say where
+  Activity lists its runs: under the source **System agents**. They named a
+  choice that Activity does not have. (#4407)
+- The panel of a run in **Activity** names the person who asked each question,
+  as **Asked by** does in the list. It wrote "You" above every question. A reader
+  without `members:view` sees no other member's name there, also not beside a
+  reaction. `GET /runs/{run_id}/transcript` fills in `sender` and has two new
+  fields, `asked_in_chat` and `asked_by_visitor`. See
+  [Governance](docs/governance.md). (#4428, #4473)
+- The chat names the person who wrote each message that came from Slack, Telegram
+  or another channel. It wrote "You" above all of them.
+  `GET /conversations/{id}/messages` fills in `author` for these messages, and
+  `sender` where the member is known. `author.user_id` is null when the person who
+  linked the account is not an active member of the organization. (#4449)
+- A waiting run says "Someone else has to approve" to a reader who may not
+  decide, in **Agents** beside the chat and on table boards. It said "Needs your
+  approval". A run that the reader may not open names the missing permission and
+  no longer reports a failed connection. (#4427)
+- **Overview → Me** counts the approvals that the reader may decide, as **Inbox**
+  does. It counted the reader's own waiting runs, so an owner read "Nothing is
+  waiting on you". (#4426)
+- Links to a conversation in the notice of a finished routine, in tracked findings
+  and tasks, and in the evidence of Improve open that conversation. They opened
+  "Page not found". Links that are already stored work too. (#4418)
+- The first click on **Knowledge**, **Monitoring** or **Connections** in the
+  sidebar opens the group. It took two clicks. (#4431)
+- A group's page shows placeholders until the month's spend is known. It showed
+  "$0.00" and "0 runs". (#4422)
+- The last line of the **Outcomes** card is readable without a scroll. (#4430)
+- The Ukrainian texts of evals, datasets, suggestions and Improve say what the
+  English ones say. "Suites" read as "costumes" and a case as a letter case. No
+  native speaker has confirmed the new words. (#4419, #4450)
+- A channel job whose lease has ended no longer counts as running while a database
+  transaction from before that moment is open. (#4446)
+- A run that ends just as its heartbeat connects to the database no longer leaves
+  a connection error in the log. (#4438)
+- A remembered approval works. "Allow this tool in this chat" and "Always allow
+  this tool for this agent" were saved, but the agent asked again every time.
+  Choices that people saved earlier take effect with this update. To take one
+  back, open **Remembered tool approvals** and choose **Ask again**. (#4516)
+- An approval of a file upload over HTTP says which file goes to which address, in
+  the console, in chat apps and in the desktop notification. The address was
+  missing. (#4510)
+- What a person adds in a chat app while the agent works stays in the
+  conversation, where the agent read it. Before, only the agent saw it, and the
+  next turn in a shared thread no longer knew about it. What was added before this
+  update is not restored. (#4517)
+- The chat and the panel of a run in **Activity** name who added a message while
+  the agent worked. The chat wrote "You" for every reader, and the panel showed the
+  words as the agent's own. `GET /conversations/{id}/messages` and
+  `GET /runs/{run_id}/transcript` have a new field, `steered_by`. (#4466)
+- **Asked by**, the approvals queue and the notification of an approval name the
+  chat account that asked an agent which runs as itself. They named nobody.
+  (#4467)
+- In **Agents** beside the chat, the run that waits for the reader comes before the
+  runs that wait for somebody else. (#4458)
+- **See all** on the **Budget headroom** card and the setup step **Set the monthly
+  budget** open **Budget and approvals**. They opened a page that does not exist. A
+  reader who may not open that tab gets no **See all**. (#4525)
+- Texts about runs without a known price say that the real amount may be higher.
+  They said that a figure "is a floor". No native speaker has confirmed the new
+  words. (#4525)
+- An update of AgenticOS no longer changes the edit date of the AgenticOS agent.
+  Dates that an earlier update moved stay as they are. (#4471)
+- The AgenticOS plugin for Claude Code updates again. Its version number had not
+  changed since 0.3.0, so nobody received the later changes. See
+  [Operate with AI](docs/howto/operate-with-ai.md). (#4494)
+- More Ukrainian texts, and some Bulgarian, Italian and Romanian ones, say what the
+  English ones say: skills, watches, knowledge gaps, notifications and voice. No
+  native speaker has confirmed the new words. (#4468, #4472)
+- A member approves or rejects what a shared agent does through their own
+  personal MCP account, such as Jira or Confluence, without the permission to
+  decide approvals. Whoever holds that permission can still answer, and calls
+  through an organization's connection wait for them as before. See
+  [Approvals](docs/governance.md#approvals). (#4545)
+
+### Security
+
+- `orjson` is no longer installed. Every release of it has four known
+  vulnerabilities, one of them critical, and none has a fix. The **Virtual
+  terminal** capability wrote what it read from connected services with it. A
+  small module on Python's own `json` takes its place, and all mounts stay.
+- The console builds with `js-yaml` 4.3.3, which fixes GHSA-2xrw-5p2q-h55j.
+
+### Upgrading
+
+- Apply `0522_model_member_assertion.py`, which adds the nullable
+  `member_assertion` column to `model_profiles`. Existing profiles assert
+  nobody. Its downgrade drops every profile's assertion settings.
+- Apply `0523_workflow_agent_stop.py`, which adds the nullable
+  `stop_requested_at` to `node_attempts`. An agent step already running on an
+  old worker cannot be stopped until that worker is replaced.
+- Migration `0524_own_account_approvals` adds two columns. After it, members of
+  every organization may approve calls through their own MCP accounts. To keep
+  those calls for people who decide approvals, turn off **Members approve their
+  own account's actions** on the organization's members page. Calls already
+  waiting keep their approvers. (#4545)
+
+## [1.135.0] - 2026-12-29
+
+### Added
+
+- **Zalo** is a channel, for one-to-one chats through the official Zalo Bot
+  Platform. Register the bot's token under **Channels → Add channel**, bind an
+  agent, then choose **Register Zalo webhook** in the channel's settings.
+  Members link with `/link`, approvals and questions are answered with a
+  number, and photos, files and voice messages are read. Group chats are not
+  served. See [Zalo](docs/channels.md#zalo). (#4369)
+- Transcribe on your own server. A Whisper on your network, behind an
+  OpenAI-compatible `/audio/transcriptions` route, is a service connection of
+  the new kind `speech`, with an optional key and the `response_format` to ask
+  for. The organization's speech-to-text default names it in place of a key, so
+  dictation and channel voice notes use it, and
+  `POST /api/v1/ml/audio/transcriptions` takes it as `service_id`. Choosing,
+  changing or losing the server is recorded in the audit log, and moving it to
+  another address unnames it until the organization chooses it again. Set it
+  through the API: the console does not offer it yet, and an agent or a channel
+  bot cannot name a server of its own. See
+  [A self-hosted server](docs/ml-services.md#a-self-hosted-server). (#4356)
+- The **HTTP files** capability moves files between an HTTPS service and the
+  selected sandbox project without passing them, or the credential, through the
+  model. An agent downloads up to 32 files at a time from one configured folder
+  and sends a finished file of up to 100 MB to one configured address. Each
+  upload waits for approval of the file name and its SHA-256, unless
+  **Approve everything** is on in that chat. (#4259)
+- Organization owners and admins can switch off Rooms, including Global and
+  direct messages, from governance settings. Switching them back on restores the
+  rooms and their history. (#4358)
+- See the current indexing step, progress counts and last update of each
+  knowledge base document. Editors can retry a stalled document from its saved
+  original. (#4368)
+- The console, channel bot replies and desktop start screens are available in
+  Bulgarian, Italian and Romanian. Italian and Romanian also cover the phone
+  apps and the README. The legal documents stay in English in all three.
+  (#4380, #4373, #4374)
+- Use [TrustedRouter](docs/models.md#hosted), [Voight](docs/models.md#hosted) and
+  [Xindu](docs/models.md#hosted) as model providers with a vault key, at their
+  default endpoint or your own URL. Set token prices on the profile to use a
+  spending limit. (#4414, #4423, #4392)
+
+### Changed
+
+- **Read a file** and **CSV to JSON** refuse a CSV with a quote left open to the
+  end of the file. Before, every later row was read into that one cell, so the
+  step handed on fewer rows than the file has. Text after a closing quote in the
+  same cell (`"x"y`) is refused too, instead of being joined into `xy`. (#4372)
+- The Traditional Chinese choice shows no flag, because the language is used in
+  several regions. (#4415)
+
+### Fixed
+
+- Auxiliary model calls made at once in one run - a tool-call judge, the approval
+  and run reviewers, the completion check, a compaction or tool-output summary, a
+  knowledge search's query expansion - can no longer each pass a budget cap. Each
+  holds its estimated cost until it finishes, and near a cap they take turns, so
+  together they pass it by at most one request. A call that gets no room within
+  its request timeout is skipped, as at an exhausted budget. See
+  [Enforcement is before the request](docs/governance.md#enforcement-is-before-the-request).
+  (#4324)
+- Image, video and speech tools and a coding agent's sandbox session hold their
+  price against a budget cap too, until their cost is booked. Near a cap, one that
+  does not fit beside the calls in flight is refused at once. (#4378)
+- A private conversation's hidden history follows every run reviewer's model, and
+  the approval reviewer's when it reads the conversation, as it follows the
+  agent's own model. Moving such a reviewer's profile to another endpoint,
+  connection or fallback no longer sends earlier hidden tool results to the new
+  destination: the next turn starts from the visible chat. (#4325)
+- A conversation a network filter refuses recovers when the model's own words
+  carry what the filter matches, not only its tool calls. `history_shelf` sets
+  aside, step by step, the reasoning that repeats a refused command and, last, the
+  messages and replies of earlier turns; the transcript still shows everything. A
+  call set aside after a refusal is not read back, so a model cannot loop on it,
+  and one run resends a refused request at most 6 times. (#4375)
+- The chat model picker lists models at a saved gateway's own endpoint with the
+  selected key, and refreshing a list that now returns no models clears the old
+  suggestions. (#4392)
+- Choosing another **Source** in Activity loads that source's runs and their count
+  at once, and going back to **Any source** shows all of them again. The list used
+  to keep the rows it already had, while the CSV export followed the filter.
+  (#4397)
+- A page asked for while offline, such as the next page of a knowledge base's
+  documents, is fetched once the network is back even if the window was hidden
+  meanwhile. (#4413)
+- Deleting an organization no longer deadlocks with an edit or a deletion of one of
+  its service connections. Where another change holds a connection the deletion
+  needs, the deletion is refused with a 409 `CONCURRENT_CHANGE` and nothing is
+  deleted; try again. (#4356)
+- A recording's length is measured from everything a player would play: chained Ogg
+  streams, an MP4's tracks and fragments, and a WAV's real frame size. A file that
+  states a length its content contradicts is an unknown length, so it can no longer
+  pass a dictation or voice-note limit. (#4356)
+- CI hands backend tests to its workers one at a time, and the CodeQL analysis has
+  30 minutes. (#4394, #4389)
+
+### Upgrading
+
+- Agents with run reviewers, or with an approval reviewer that has
+  `include_conversation` on, cannot resume a run that was waiting for an approval
+  or an answer before the upgrade: it is refused with "This run's agent or model
+  destination changed after it paused". Finish or approve those runs before
+  upgrading, or start them again afterwards. The next chat turn of such an agent
+  rebuilds its history from the visible chat once. Other agents are not affected.
+- Apply `0518_rag_document_progress.py`, which adds `ingestion_progress` to
+  `rag_documents`.
+- Apply `0519_rooms_enabled.py`, which adds `rooms_enabled` to `organizations`, on
+  for every existing organization.
+- Apply `0520_speech_service_connections.py`, which adds the `speech` kind and
+  `response_format` to service connections, `speech_to_text_service_id` to
+  `organizations` and `service_connection_id` to `ml_service_calls`. Its downgrade
+  stops while a `speech` connection exists or an organization transcribes on one.
+- Apply `0521_zalo_channel.py`, which lets `agent_exposures.surface` be `zalo`. Its
+  downgrade deletes Zalo bots and their bindings.
+
 ## [1.134.0] - 2026-12-25
 
 ### Added
@@ -26036,7 +26382,10 @@ installed hook did nothing.
   codebase has diverged from the generator past the point where a 3-way merge
   helps.
 
-[Unreleased]: https://github.com/vstorm-co/agenticos/compare/v1.134.0...HEAD
+[Unreleased]: https://github.com/vstorm-co/agenticos/compare/v1.137.0...HEAD
+[1.137.0]: https://github.com/vstorm-co/agenticos/compare/v1.136.0...v1.137.0
+[1.136.0]: https://github.com/vstorm-co/agenticos/compare/v1.135.0...v1.136.0
+[1.135.0]: https://github.com/vstorm-co/agenticos/compare/v1.134.0...v1.135.0
 [1.134.0]: https://github.com/vstorm-co/agenticos/compare/v1.133.0...v1.134.0
 [1.133.0]: https://github.com/vstorm-co/agenticos/compare/v1.132.0...v1.133.0
 [1.132.0]: https://github.com/vstorm-co/agenticos/compare/v1.131.0...v1.132.0

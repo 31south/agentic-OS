@@ -100,4 +100,4 @@ async def test_one_kb_document_reads_as_the_listing_shows_it(client: AsyncClient
     assert response.status_code == 200
     assert response.json()["parse_state"] == "parsed"
     access.kb_document.assert_awaited_once_with(kb, str(_DOC))
-    documents.tracked.assert_called_once_with(doc)
+    documents.tracked.assert_awaited_once_with(doc)

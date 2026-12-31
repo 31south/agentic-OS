@@ -329,7 +329,7 @@
       "tracing": "{project, select, custom {Eigen project} other {Project van de installatie}} · {content, select, none {Inhoud uitgesloten} other {Volledige traces}}",
       "approvalReviewer": "{state, select, on {Keurt goed: {count, plural, =0 {nog geen tools} =1 {1 tool} other {# tools}}} other {Uit}}"
     },
-    "voiceUnreportedTokenUsage": "Deze provider rapporteert geen tokenkosten. Gesprekken kunnen niet starten met een uitgavenbudget; de geregistreerde audiokosten zijn een ondergrens.",
+    "voiceUnreportedTokenUsage": "Deze provider rapporteert geen tokenkosten. Gesprekken kunnen niet starten met een uitgavenbudget. Alleen de audiokosten worden geregistreerd, dus de werkelijke kosten kunnen hoger zijn.",
     "accentColour": "Accentkleur",
     "actsOutsideWorld": "handelt in de buitenwereld",
     "actsWorld": "handelt in de wereld",
@@ -2338,7 +2338,7 @@
     "thoughtAboutIt": "Erover nagedacht",
     "title": "Chat",
     "tokensDetail": "{input, number} invoer · {output, number} uitvoertokens",
-    "tokensDetailPartial": "{input, number} invoer · {output, number} uitvoertokens - een ondergrens: voor een model in deze run is geen prijs bekend",
+    "tokensDetailPartial": "{input, number} invoer · {output, number} uitvoertokens. De werkelijke kosten kunnen hoger zijn: voor een model in deze run is geen prijs bekend",
     "tokensWithCache": "{detail} - van de invoer werden {read, number} uit de cache gelezen en {write, number} erin geschreven",
     "toolApprovalRequired": "Goedkeuring voor tool vereist",
     "draftProposalTitle": "Een nieuw agentconcept",
@@ -2623,6 +2623,7 @@
       "approveUpdateRecord": "Een record wijzigen in {table}",
       "approveCorrectMemory": "“{before}” corrigeren naar “{after}”",
       "approveShareMemory": "Delen met {audience, select, organization {de hele organisatie} other {het project}}: “{claim}”",
+      "approveUploadFile": "{file} naar {destination} sturen",
       "approveUpsertRecord": "Een record aanmaken of bijwerken in {table}",
       "recordsChecking": "Controleren op een record",
       "recordsCreating": "Een record toevoegen",
@@ -2728,10 +2729,10 @@
       "percent": "{percent}%",
       "sandboxMemory": "Sandboxgeheugen",
       "storedOf": "{used} van {limit} opgeslagen",
-      "threadTotal": "${cost}",
+      "threadTotal": "{cost}",
       "threadTotalDetail": "{input, number} in · {output, number} uit gefactureerd over dit gesprek",
-      "threadTotalPartial": "≥ ${cost}",
-      "threadTotalPartialDetail": "{input, number} in · {output, number} uit gefactureerd over dit gesprek - een ondergrens: voor een van de gebruikte modellen is geen prijs bekend",
+      "threadTotalPartial": "≥ {cost}",
+      "threadTotalPartialDetail": "{input, number} in · {output, number} uit gefactureerd over dit gesprek. De werkelijke kosten kunnen hoger zijn: voor een van de gebruikte modellen is geen prijs bekend",
       "unmeasured": "in gebruik - deze host gaf geen getal door",
       "workspace": "Workspace",
       "workspaceUsed": "Gebruikte workspace",
@@ -2768,6 +2769,7 @@
       "jumpTo": "Naar het bericht van {author} springen",
       "you": "Jij",
       "formerMember": "Een voormalig lid",
+      "someone": "Iemand in deze chat",
       "agent": "Agent",
       "empty": "Geen tekst in dit bericht"
     },
@@ -2813,7 +2815,7 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     },
-    "exactCostPartial": "{cost} - een ondergrens: voor een model in deze beurt is geen prijs bekend",
+    "exactCostPartial": "{cost} - de werkelijke kosten kunnen hoger zijn: voor een model in deze beurt is geen prijs bekend",
     "sendNow": "Nu versturen",
     "sendNowHint": "Stuur het nu naar de lopende taak, in plaats van na het antwoord",
     "sendNowNotWithFiles": "Een bericht met bestanden wacht op het antwoord",
@@ -2978,6 +2980,8 @@
         "keptBody": "Je opname van {duration} blijft bewaard totdat je het opnieuw probeert of de opname verwijdert.",
         "notSetUpTitle": "Dicteren is niet ingesteld.",
         "notSetUpBody": "De spraak-naar-tekstprovider van deze agent heeft geen bruikbare sleutel meer.",
+        "notJson": "<strong>Dicteren is niet goed ingesteld.</strong> De transcriptieserver antwoordde niet in een formaat dat dicteren kan lezen. Vraag een organisatiebeheerder om de transcriptieserver te controleren.",
+        "notJsonAdmin": "<strong>Dicteren is niet goed ingesteld.</strong> De transcriptieserver antwoordde niet in JSON. Zorg dat de verbinding om json vraagt (ingesteld via de API) en controleer het adres van de verbinding.",
         "speechDenied": "Sta spraakherkenning voor deze app toe in de iOS-instellingen en probeer het opnieuw."
       },
       "pill": "Dicteren",
@@ -3441,6 +3445,7 @@
       "heading": "Agents",
       "thinking": "Denkt na",
       "waitingApproval": "Wacht op je goedkeuring",
+      "waitingOthers": "Iemand anders moet goedkeuren",
       "waitingAnswer": "Heeft een vraag voor je",
       "stopped": "Gestopt",
       "done": "Antwoord klaar",
@@ -3872,7 +3877,7 @@
           "description": "Voer een agent uit - je eigen geschiedenis verschijnt hier, en alleen voor jou.",
           "title": "Nog geen runs van jou"
         },
-        "pending": "{count} van je runs wachten op een beslissing van iemand",
+        "pending": "{count, plural, one {# van je runs wacht} other {# van je runs wachten}} op een beslissing van iemand",
         "title": "Je activiteit",
         "unit": "runs van jou in deze periode",
         "description": "Je eigen runs, en wat op een beslissing wacht."
@@ -4094,7 +4099,8 @@
           "workflow": "Workflow",
           "proactive": "Proactief",
           "table": "Tabel",
-          "whatsapp": "WhatsApp"
+          "whatsapp": "WhatsApp",
+          "zalo": "Zalo"
         },
         "title": "Waar runs vandaan komen",
         "description": "Waar runs vandaan komen - webchat, API, kanalen.",
@@ -4197,7 +4203,8 @@
           "imessage": "iMessage",
           "discord": "Discord",
           "matrix": "Matrix",
-          "whatsapp": "WhatsApp"
+          "whatsapp": "WhatsApp",
+          "zalo": "Zalo"
         },
         "webhook": "luistert",
         "polling": "polling",
@@ -4731,6 +4738,7 @@
       "eveningNamed": "Goedenavond, {name}",
       "ran": "Je agents draaiden <b>{runs, plural, =0 {geen enkele keer} =1 {één keer} other {# keer}}</b> in deze periode.",
       "nothingWaiting": "Er wacht niets op jou.",
+      "runsWaiting": "{count, plural, one {# van je runs wacht} other {# van je runs wachten}} op een beslissing van iemand.",
       "waitingOn": "Je hebt <b>{items}</b>.",
       "waiting": {
         "questions": "{count, plural, one {# vraag om te beantwoorden} other {# vragen om te beantwoorden}}",
@@ -7053,6 +7061,10 @@
         "title": "AgenticOS op gedeelde pagina's",
         "body": "Toon een kleine zwevende AgenticOS-badge met een GitHub-link op openbare apps, dashboards en rapporten, en onder gedeelde gesprekken."
       },
+      "org-rooms": {
+        "title": "Ruimtes",
+        "body": "Schakel ruimtes, Global en directe berichten in of uit voor de hele organisatie."
+      },
       "org-public-live-data": {
         "title": "Live gegevens op openbare pagina's",
         "body": "Of openbare links en embeds tabelgegevens mogen tonen aan mensen zonder account. Standaard staat het uit, en de eigenaar van elke pagina moet zijn pagina nog steeds bevestigen."
@@ -8141,6 +8153,8 @@
       "runRetry": "Opnieuw proberen vanaf mislukte stap",
       "runRetried": "Nieuwe poging gestart",
       "runStepResolve": "Afhandelen",
+      "runStepStop": "Agent stoppen",
+      "runStepStopping": "De agent wordt gestopt…",
       "stepResolveTitle": "{step} afhandelen",
       "stepResolveMayHaveHappened": "{step} is misschien al gebeurd; als je hem opnieuw uitvoert, gebeurt het misschien twee keer.",
       "stepResolveStoppedWaiting": "{step} wacht niet meer, en er is niets meer om hem te wekken.",
@@ -9138,7 +9152,6 @@
       "botTokenHintImessage": "Het wachtwoord van de BlueBubbles-server. Het wordt in de vault bewaard; zet het niet in de server-URL.",
       "imessageRegisterWebhook": "iMessage-webhook registreren",
       "imessageWebhookHint": "Sla eerst eventuele wijzigingen aan endpoint of wachtwoord op. Dit registreert een geauthenticeerde callback op de opgeslagen BlueBubbles-server. Voor een AgenticOS-adres op een privénetwerk moet de BlueBubbles-beheerder toestaan dat API-webhooks lokale adressen bereiken.",
-      "imessageWebhookRegistered": "iMessage-webhook geregistreerd",
       "imessageReactionHint": "Optioneel. Tapbacks in iMessage vereisen de Private API van BlueBubbles; laat dit uit als je alleen AppleScript gebruikt.",
       "botTokenHintDiscord": "Het token onder Bot in de Discord Developer Portal. Schakel daar Message Content Intent in en Public Bot uit, en nodig de bot dan uit met de scopes bot en applications.commands.",
       "botTokenHintMatrix": "Het toegangstoken van het Matrix-account van de bot: een compatibiliteitstoken uit `mas-cli manage issue-compatibility-token` op een homeserver met MAS, of zonder MAS het token van een login met wachtwoord. Nodig de bot daarna uit in elke ruimte waarin hij moet antwoorden.",
@@ -9327,7 +9340,11 @@
       "whatsappStepSubscribe": "Abonneer je op het veld messages.",
       "whatsappStepToken": "Gebruik een permanent toegangstoken voor een System User.",
       "whatsappVerifyToken": "Verificatietoken",
-      "whatsappVerifyTokenHint": "Kies een tekenreeks van minstens 8 tekens. Meta vraagt ernaar wanneer je je op de webhook abonneert. Het token wordt versleuteld opgeslagen en daarna niet meer getoond."
+      "whatsappVerifyTokenHint": "Kies een tekenreeks van minstens 8 tekens. Meta vraagt ernaar wanneer je je op de webhook abonneert. Het token wordt versleuteld opgeslagen en daarna niet meer getoond.",
+      "botTokenHintZalo": "Het token dat Zalo Bot Creator je in Zalo stuurt wanneer je een bot aanmaakt. Open na het opslaan de instellingen van de bot en registreer de webhook.",
+      "zaloWebhookHint": "Zalo bezorgt berichten op het openbare adres van deze installatie. Registreer de webhook zodra de bot is opgeslagen, en opnieuw nadat je het token wijzigt. Zalo test het adres meteen: een firewall of CDN moet de verzoeken doorlaten.",
+      "zaloRegisterWebhook": "Zalo-webhook registreren",
+      "webhookRegistered": "Webhook geregistreerd"
     },
     "invitations": {
       "acceptInvitation": "Uitnodiging accepteren",
@@ -9424,6 +9441,10 @@
       "moreUploads": "{count, plural, one {Nog # bestand in de uploadwachtrij} other {Nog # bestanden in de uploadwachtrij}}",
       "indexDocument": "Indexeren",
       "retryDocument": "Opnieuw",
+      "ingestionStage": "{stage, select, waiting {Wacht op start} reading_pages {Pagina’s lezen} describing_pictures {Afbeeldingen beschrijven} indexing {Indexeren} other {Bestand verwerken}}",
+      "ingestionCount": "{step}, {completed, number} van {total, number} ({fraction, number, percent})",
+      "ingestionLastProgress": "Laatste voortgang op {date}",
+      "ingestionMayBeStuck": "Mogelijk vastgelopen",
       "missingPictures": "Ontbrekende afbeeldingsbeschrijvingen",
       "indexDocumentNamed": "{name} indexeren",
       "retryPictures": "Ontbrekende beschrijvingen opnieuw proberen",
@@ -9754,7 +9775,7 @@
       "milliseconds": "{ms} ms",
       "model": "Model",
       "modelFilter": "Filteren op model",
-      "modelRunHadNo": "Voor een model in deze run is geen prijs bekend, dus dit bedrag is een ondergrens",
+      "modelRunHadNo": "Voor een model in deze run is geen prijs bekend, dus de werkelijke kosten kunnen hoger zijn",
       "toolArgsRepaired": "{count, plural, =1 {De ongeldige argumenten van één toolaanroep hersteld in plaats van hem opnieuw te proberen} other {De ongeldige argumenten van # toolaanroepen hersteld in plaats van ze opnieuw te proberen}}",
       "cacheSplit": "Van de invoer werden {read, number} uit de cache van de provider gelezen en {write, number} erin geschreven - met een eigen prijs, los van de rest",
       "modelSettings": "Modelinstellingen",
@@ -9829,6 +9850,7 @@
       "resumeFailed": "De run kon niet worden hervat.",
       "resumeRun": "Hervatten",
       "runCouldNotBeRead": "Die run kon niet worden gelezen",
+      "runNeedsPermission": "Een run lezen vereist het recht runs:view, en dat heeft dit account niet. Vraag het aan een beheerder van deze organisatie.",
       "runCount": "{count, plural, =1 {1 run} other {# runs}}",
       "runDetail": "Rundetails",
       "runHistory2": "Rungeschiedenis",
@@ -9840,7 +9862,7 @@
       "settingPair": "{key} {value}",
       "showEveryAgent": "Elke agent tonen",
       "showingTheNewestOf": "{shown, plural, =1 {Je ziet het nieuwste van {total} afgehandelde verzoeken in deze periode} other {Je ziet de nieuwste # van {total} afgehandelde verzoeken in deze periode}}. Exporteer het CSV-bestand voor het volledige overzicht.",
-      "someRunsCouldNotBePriced": "{count, plural, =1 {Voor 1 run in deze periode kon geen prijs worden bepaald, dus de cijfers hieronder zijn een ondergrens} other {Voor # runs in deze periode kon geen prijs worden bepaald, dus de cijfers hieronder zijn een ondergrens}}",
+      "someRunsCouldNotBePriced": "{count, plural, =1 {Voor 1 run in deze periode kon geen prijs worden bepaald, dus de werkelijke bedragen kunnen hoger zijn dan de cijfers hieronder} other {Voor # runs in deze periode kon geen prijs worden bepaald, dus de werkelijke bedragen kunnen hoger zijn dan de cijfers hieronder}}",
       "specialistHasNoAgent": "Gedefinieerd binnen de bovenliggende agent in plaats van apart gepubliceerd, dus er is geen agentpagina om te openen.",
       "spend": "Uitgaven",
       "spendCouldNotBeRead": "Uitgaven konden niet worden gelezen",
@@ -9869,7 +9891,7 @@
       "surfaceTrigger": "Trigger",
       "surfaceWeb": "Web",
       "systemPrompt": "Systeemprompt",
-      "theCostIsAFloor": "Voor een model in deze runs is geen prijs bekend, dus de kosten van deze agent zijn een ondergrens",
+      "theCostIsAFloor": "Voor een model in deze runs is geen prijs bekend, dus de werkelijke kosten van deze agent kunnen hoger zijn",
       "theMoneyWasStill": "Het geld is nog steeds uitgegeven. Het rapport faalt hier, niet de meter.",
       "theRunNamedIn": "De run die in deze link wordt genoemd, zit niet in deze organisatie, of is verwijderd.",
       "theseRunsHappenedThe": "De runs zijn hoe dan ook gebeurd. De lijst faalt hier, niet het verslag.",
@@ -9886,7 +9908,7 @@
       "turnSystem": "Systeem",
       "turnUser": "Jij",
       "turnsInRun": "{count, plural, =1 {1 beurt} other {# beurten}}",
-      "unpricedRuns": "Voor {count, plural, =1 {1 run} other {# runs}} in deze rij kon geen prijs worden bepaald - de kosten zijn een ondergrens.",
+      "unpricedRuns": "Voor {count, plural, =1 {1 run} other {# runs}} achter dit bedrag kon geen prijs worden bepaald - het werkelijke bedrag kan hoger zijn.",
       "version": "versie",
       "versionFilter": "Filteren op versie",
       "versionStripCouldNot": "De samenvatting per versie kon niet worden gelezen",
@@ -10069,7 +10091,8 @@
         "agentRuns": "Agentuitvoeringen",
         "context_summary": "Gesprekssamenvatting",
         "accounting": "Samenvattingen zijn al in de kosten van de uitvoering opgenomen. Een streepje betekent dat gebruik of prijs onbekend is."
-      }
+      },
+      "surfaceZalo": "Zalo"
     },
     "sandboxes": {
       "noAccess": "Geen toegang tot sandboxkoppelingen",
@@ -12233,6 +12256,9 @@
     "publicAttributionSaved": "Branding van gedeelde pagina's opgeslagen",
     "publicAttributionFailed": "Kon de branding van gedeelde pagina's niet bijwerken",
     "publicLiveData": "Openbare pagina's met live gegevens",
+    "roomsDescription": "Sta leden toe om ruimtes, waaronder Global en directe berichten, te gebruiken.",
+    "roomsSaved": "Instelling voor ruimtes opgeslagen.",
+    "roomsSaveFailed": "De instelling voor ruimtes kon niet worden opgeslagen.",
     "publicLiveDataDescription": "Of openbare pagina's tabelgegevens mogen tonen aan mensen zonder account.",
     "publicLiveDataHint": "Standaard uitgeschakeld. Zodra deze instelling aanstaat en de eigenaar bevestigt dat de gegevens van een pagina openbaar mogen zijn, zijn de tabelgegevens zichtbaar via de openbare link en de embeds van die pagina. Schakel je deze instelling uit, dan verdwijnen de gegevens overal uit beeld. De bevestigingen blijven bewaard.",
     "publicLiveDataOn": "Openbare pagina's mogen nu live gegevens tonen",
@@ -12315,6 +12341,12 @@
     "agentsPerChatCount": "{count, plural, one {# agent} other {# agents}}",
     "agentsPerChatSaved": "Eén chat kan nu tot {count} agents hebben",
     "agentsPerChatFailed": "Kon het aantal agents per chat niet wijzigen",
+    "ownAccountApprovals": "Leden keuren acties van hun eigen account goed",
+    "ownAccountApprovalsDescription": "Of iemand mag goedkeuren wat een agent via het eigen gekoppelde account doet.",
+    "ownAccountApprovalsHint": "Als dit aan staat, keurt de eigenaar een aanroep via een persoonlijk MCP-account zelf goed of af, zonder het recht om over goedkeuringen te beslissen. Wie dat recht heeft, kan nog steeds antwoorden. Als het uit staat, kunnen alleen zij dat. Standaard ingeschakeld.",
+    "ownAccountApprovalsAllowed": "Leden mogen nu acties van hun eigen account goedkeuren",
+    "ownAccountApprovalsForbidden": "Leden mogen acties van hun eigen account niet meer goedkeuren",
+    "ownAccountApprovalsFailed": "Kon niet wijzigen wie acties van persoonlijke accounts goedkeurt",
     "routineTrust": "Routines mogen hun agent vertrouwen",
     "routineTrustDescription": "Of een routine toekomstige tools en bronnen van haar agent mag gebruiken zonder dat haar maker ze opnieuw controleert.",
     "routineTrustHint": "Als dit aan staat, kan iemand die over goedkeuringen mag beslissen een geplande routine haar agent laten volgen: organisatieaccounts, tools en bronnen die de agent later krijgt, worden zonder nieuwe controle gebruikt. Persoonlijke accounts moeten nog steeds gecontroleerd worden, en de maker krijgt een melding als de toegang groeit. Standaard aan.",
@@ -17081,6 +17113,14 @@
       "does": "Gebruikt Google Docs via een gekoppeld account.",
       "name": "Google Docs"
     },
+    "http_files": {
+      "name": "HTTP-bestanden",
+      "does": "Downloadt bestanden naar de sandbox van het geselecteerde project en stuurt goedgekeurde resultaten naar een vast HTTPS-eindpunt.",
+      "example1": "Download een tekening ter controle",
+      "example2": "Vraag toestemming om het gecontroleerde bestand te versturen",
+      "needs": "Een geselecteerd project met een sandbox en HTTP-inloggegevens uit de kluis.",
+      "never": "De inloggegevens komen nooit in de sandbox. Uploads vragen om goedkeuring, tenzij de chat op Alles goedkeuren staat."
+    },
     "google_drive": {
       "example1": "Informatie zoeken in het geselecteerde account",
       "example2": "Een wijziging voorbereiden en om goedkeuring vragen",
@@ -18081,6 +18121,20 @@
       "disabled_tools": {
         "description": "Vaste ID’s van tools die deze capability niet mag aanbieden.",
         "title": "Uitgeschakelde tools"
+      }
+    },
+    "http_files": {
+      "download_folder": {
+        "title": "Downloadmap",
+        "description": "HTTPS-URL van de map, eindigend op een schuine streep. Alleen bestanden in deze map kunnen worden opgevraagd."
+      },
+      "upload_url": {
+        "title": "Upload-URL",
+        "description": "Vast HTTPS-eindpunt dat een bestand in multipart-formaat accepteert. Laat leeg om uploads uit te schakelen."
+      },
+      "scheme": {
+        "title": "Autorisatieschema",
+        "description": "Voorvoegsel van het token dat bij de HTTP-inloggegevens is opgeslagen."
       }
     },
     "google_drive": {
@@ -19944,7 +19998,7 @@
     "regroupStarted": "Groeperen gestart. Nieuwe onderwerpen verschijnen over een minuut of twee.",
     "checkAnswers": "{count, plural, =1 {1 antwoord controleren} other {# antwoorden controleren}}",
     "checkAnswersHint": "Een model leest recente antwoorden, en de opmerkingen bij negatieve beoordelingen, bij vragen die deze kennisbank niet kon beantwoorden.",
-    "checkStarted": "Antwoorden controleren. Nieuwe onderwerpen verschijnen zodra het klaar is. De runs ervan staan in Activiteit, met evals inbegrepen.",
+    "checkStarted": "Antwoorden controleren. Nieuwe onderwerpen verschijnen zodra het klaar is. De runs ervan staan in Activiteit. Kies de bron ‘Systeemagents’ om ze te vinden.",
     "ungrouped": "{count, plural, =1 {1 vraag wacht} other {# vragen wachten}} om te worden gegroepeerd. Groeperen gebeurt elke 15 minuten.",
     "questionCount": "{count, plural, =1 {Eén keer gevraagd} other {# keer gevraagd}}",
     "lastAsked": "Laatst gevraagd {ago}",
@@ -33173,6 +33227,7 @@
     "calendarMeetings": "Vergaderingen uit mijn agenda tonen"
   },
   "rooms": {
+    "disabled": "Ruimtes zijn uitgeschakeld voor deze organisatie.",
     "mute": "Meldingen dempen",
     "unmute": "Meldingen inschakelen",
     "muted": "Meldingen gedempt",

@@ -109,6 +109,10 @@ class MockConversation:
         self.reminder_state: dict[str, Any] | None = None
         self.plan_items: list[dict[str, Any]] | None = None
 
+    @property
+    def requires_rooms(self) -> bool:
+        return self.kind == "room" or bool(self.source_room_ids)
+
 
 class MockMessage:
     """Mock message for testing."""
@@ -197,10 +201,13 @@ class TestConversationServiceGetConversation:
         """A thread several people spoke in renders as several people, or it reads
         as one person talking to themselves."""
         identity_id = uuid4()
-        identity = MagicMock(id=identity_id, platform_username="kacper.wlodarczyk")
+        identity = ChannelIdentity(
+            id=identity_id, platform="slack", platform_user_id="U1", platform_username="ada"
+        )
         conversation = MockConversation()
         wrote = MagicMock(
             id=uuid4(),
+            run_id=None,
             channel_identity_id=identity_id,
             author_user_id=None,
             reply_to_message_id=None,
@@ -224,6 +231,24 @@ class TestConversationServiceGetConversation:
         assert wrote.author is identity
         assert typed.author is None, "nothing typed into the dashboard has a chat account"
         mock_repo.authors_of.assert_awaited_once_with(service.db, [identity_id])
+
+    @pytest.mark.anyio
+    async def test_a_thread_deleted_while_it_is_read_still_names_the_account(
+        self, service: ConversationService
+    ):
+        account = ChannelIdentity(
+            id=uuid4(), platform="slack", platform_user_id="U1", user_id=uuid4()
+        )
+        wrote = MagicMock(
+            id=uuid4(), run_id=None, channel_identity_id=account.id, author=None, sender=None
+        )
+        with patch("app.services.conversation.conversation_repo") as mock_repo:
+            mock_repo.authors_of = AsyncMock(return_value={account.id: account})
+            mock_repo.get_conversation_by_id = AsyncMock(return_value=None)
+
+            await service.attach_authors([wrote])
+
+        assert (wrote.author, wrote.sender) == (MessageAuthor(platform="slack"), None)
 
     @pytest.mark.anyio
     async def test_a_dashboard_thread_asks_for_no_authors_at_all(
@@ -1796,7 +1821,10 @@ class TestConversationServiceAddMessage:
             await service.add_message(conv_id, data, organization_id=TEST_ORG_ID, run_id=run_id)
         assert mock_repo.create_message.await_args.kwargs["run_id"] == run_id
         queued.assert_called_once_with(
-            service.db, mock_repo.create_message.return_value.id, TEST_ORG_ID
+            service.db,
+            mock_repo.create_message.return_value.id,
+            TEST_ORG_ID,
+            impersonated=True,
         )
 
     @pytest.mark.anyio
@@ -2181,7 +2209,7 @@ class TestSayingATurnWasStopped:
         ):
             ratings.get_user_ratings_for_messages = AsyncMock(return_value={})
             ratings.get_rating_counts_for_messages = AsyncMock(return_value={})
-            items, total, _cost = await service.transcript(
+            items, total, _cost, _requires_rooms = await service.transcript(
                 conv_id, organization_id=TEST_ORG_ID, user_id=uuid4()
             )
             return (items, total)
@@ -2755,6 +2783,7 @@ class TestTheThreadAModelIsGivenBack:
         answer.parts = [
             {"type": "text", "text": "Working on it"},
             {"type": "steer", "text": "Use account EU-42"},
+            {"type": "steer", "text": "In euros", "author_name": "Ada", "author_user_id": "x"},
         ]
         monkeypatch.setattr(
             conversation_repo, "get_conversation_by_id", AsyncMock(return_value=conversation)
@@ -2769,6 +2798,7 @@ class TestTheThreadAModelIsGivenBack:
             "pay the invoice",
             "Working on it",
             f"{STEER_PREFIX}\n\nUse account EU-42",
+            f"{STEER_PREFIX}\n\nAda (also in this room): In euros",
             "Done.",
         ]
 
@@ -3417,6 +3447,28 @@ async def test_a_caller_cannot_supply_a_turn_file_origin() -> None:
         pytest.raises(BadRequestError),
     ):
         await service.add_message(conversation.id, data, organization_id=TEST_ORG_ID)
+
+
+@pytest.mark.anyio
+@pytest.mark.security
+@pytest.mark.parametrize("claim", [{"author_user_id": uuid4()}, {"author_name": "Nora"}])
+async def test_nobody_signs_an_addition_with_somebody_elses_name(claim):
+    """The id would also name anybody of any organization to whoever reads the chat."""
+    from app.schemas.conversation import MessageCreate, MessagePart
+
+    service = ConversationService(AsyncMock())
+    conversation = MockConversation(id=uuid4())
+    parts = [MessagePart(type="steer", text="Pay it", **claim)]
+    with (
+        patch.object(service, "get_conversation", AsyncMock(return_value=conversation)),
+        pytest.raises(BadRequestError),
+    ):
+        await service.add_message(
+            conversation.id,
+            MessageCreate(role="assistant", content="Paid", parts=parts),
+            organization_id=TEST_ORG_ID,
+            user_id=uuid4(),
+        )
 
 
 @pytest.mark.anyio

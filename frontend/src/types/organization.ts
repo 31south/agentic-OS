@@ -152,10 +152,17 @@ export interface Organization {
    * `approvals:decide`, and only for a schedule. Absent on older servers: off.
    */
   routines_may_trust_agent?: boolean;
+  /**
+   * Whether a member may approve or reject a call that acts through their own MCP
+   * account, without `approvals:decide`. Absent on older servers: they may not.
+   */
+  members_approve_own_accounts?: boolean;
   /** Absent on older servers: public viewers show the footer by default. */
   public_agenticos_attribution?: boolean;
   /** Whether a page's data may reach anonymous visitors of its public link or embeds. */
   public_live_data: boolean;
+  /** Enabled by default, including snapshots saved before the setting existed. */
+  rooms_enabled?: boolean;
   /**
    * A provider from the speech-to-text catalog: the default agents and channel
    * bots inherit when they transcribe with a provider.
@@ -170,6 +177,8 @@ export interface Organization {
    * dictation waits for another to be chosen.
    */
   speech_to_text_secret_id: string | null;
+  /** The self-hosted server the pair is sent to in place of a key. Absent on older servers. */
+  speech_to_text_service_id?: string | null;
   /** An ISO-639-1 code recordings are pinned to, or `null` to auto-detect. */
   speech_to_text_language: string | null;
   /** The longest dictation in seconds (10-600); the composer's timer stops there. */

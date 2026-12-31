@@ -13,10 +13,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import deps
 from app.core.permissions import OrgRoleName
 from app.main import app
+from app.repositories import room as room_repo
 from app.schemas.conversation import ChatPerson
 from app.schemas.room import RoomList, RoomMemberList, RoomMemberRead, RoomRead
 from app.services.authz.types import Principal, Execution, Credential
@@ -43,6 +45,11 @@ _MEMBERS = RoomMemberList(
 )
 
 
+@pytest.fixture(autouse=True)
+def _deployment_is_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("app.core.maintenance._verdict", AsyncMock(return_value=(False, None)))
+
+
 def _service() -> MagicMock:
     return MagicMock(
         list_rooms=AsyncMock(return_value=RoomList(items=[_ROOM], total=1)),
@@ -58,7 +65,7 @@ def _service() -> MagicMock:
 
 
 async def _client(
-    role: str, service: MagicMock, mock_redis: MagicMock
+    role: str, service: RoomService | MagicMock, mock_redis: MagicMock
 ) -> AsyncIterator[AsyncClient]:
     context = Principal(user_id=PERSON, organization_id=uuid.uuid4(), active_member_role=role, account_is_app_admin=False, execution=Execution.REQUEST, credential=Credential.SESSION, impersonator_id=None, key_scopes=None, deployment_admin_granted=False)
     app.dependency_overrides[deps.get_redis] = lambda: mock_redis
@@ -98,6 +105,22 @@ async def test_a_viewer_is_refused_a_new_room_and_still_lists_theirs(
         "skip": 2,
         "limit": 3,
     }
+
+
+@pytest.mark.security
+async def test_disabled_rooms_refuse_the_room_list(
+    monkeypatch: pytest.MonkeyPatch, mock_redis: MagicMock
+) -> None:
+    db = AsyncMock(spec=AsyncSession)
+    db.scalar.return_value = False
+    listing = AsyncMock(return_value=([], 0))
+    monkeypatch.setattr(room_repo, "listing", listing)
+
+    async for http in _client(OrgRoleName.OWNER, RoomService(db), mock_redis):
+        response = await http.get("/rooms")
+
+    assert response.status_code == 403, response.text
+    listing.assert_not_awaited()
 
 
 async def test_each_room_route_acts_on_the_room_and_person_its_path_names(

@@ -53,6 +53,7 @@ def room_sources_visible(organization_id: UUID, user_id: UUID | None) -> ColumnE
     memberships = select(ConversationMember.conversation_id).where(
         ConversationMember.organization_id == organization_id,
         ConversationMember.user_id == user_id,
+        rooms_allowed(organization_id),
     )
     rooms = memberships.with_only_columns(
         func.array_agg(ConversationMember.conversation_id)

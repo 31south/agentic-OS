@@ -337,7 +337,7 @@ async def test_a_message_whose_writer_has_gone_says_so(db: AsyncSession) -> None
     # carry the author the database has since set to null.
     db.expunge_all()
 
-    messages, _, _ = await ConversationService(db).transcript(
+    messages, _, _, _requires_rooms = await ConversationService(db).transcript(
         room.id, organization_id=organization_id, user_id=reader, include_tool_calls=True
     )
 
@@ -661,6 +661,10 @@ async def test_a_question_to_an_agent_counts_towards_the_rooms_storage(
     with pytest.raises(NotFoundError):
         await RoomService(db).charge_prompt(
             uuid.uuid4(), room.id, content="x", files=[], client_id=None, mentions=[]
+        )
+    with pytest.raises(NotFoundError):
+        await RoomService(db).charge_prompt(
+            org.organization.id, uuid.uuid4(), content="x", files=[], client_id=None, mentions=[]
         )
 
 

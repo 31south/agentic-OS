@@ -231,6 +231,10 @@ class PersonalModelKeyService:
         rates = await CurrencyService(self.db).rates_for(
             pricing, include_provider_rates=profile.provider == "stav"
         )
+        # The person's own key pays, but a profile that tells its gateway which
+        # member each request is for tells it here too: the gateway was promised
+        # the member on every request of the profile, whoever's key it carries.
+        member_assertion = await member_assertion_signer(self.db, ctx.organization_id, profile)
         return ModelRequestSpec(
             profile_id=profile.id,
             label=profile.label,
@@ -266,5 +270,6 @@ class PersonalModelKeyService:
                 region=TypeAdapter[ModelRegion | None](ModelRegion | None).validate_python(
                     profile.region
                 ),
+                member_assertion=member_assertion,
             ),
         )

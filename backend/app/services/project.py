@@ -9,6 +9,7 @@ the runner's, through :meth:`ProjectService.for_run`.
 import hashlib
 import logging
 import posixpath
+from collections.abc import Awaitable, Callable
 from uuid import UUID
 
 from pydantic_ai.workspaces import Workspace
@@ -75,7 +76,7 @@ from app.services.sandbox_workspace import (
 )
 from app.services.sharing import SharingService
 from app.services.task_access import may_edit_board_table
-from app.services.workspace_upload import WorkspacePart, write_workspace_part
+from app.services.workspace_upload import DIRECT_BYTES, WorkspaceChunk, write_workspace_part
 
 logger = logging.getLogger(__name__)
 
@@ -729,8 +730,14 @@ class ProjectService:
                 )
             if part.check_quota:
                 await _check_project_upload(
-                    self.db, opened.workspace, target, part.size, container_upload=True
+                    self.db,
+                    opened.workspace,
+                    target,
+                    part.size,
+                    container_upload=part.size > DIRECT_BYTES,
                 )
+            if part.final and before_publish is not None:
+                await before_publish(opened.workspace, target)
             progress = await write_workspace_part(
                 opened.workspace,
                 ctx,

@@ -1,5 +1,5 @@
 ---
-source_sha: "7279347f9a3f"
+source_sha: "b583d76cdc09"
 ---
 
 # Governance { #governance }
@@ -241,6 +241,40 @@ in sein eigenes und die Monatslimits mit, aber nicht in die neue Stunde.
     wurde mit 4 $ Luft abgelehnt — und teilte seinem Besitzer mit, er habe ein Cap
     erreicht, bei dem er zu 60 % stand. Das Cap der Organisation zählte identisch
     doppelt.
+
+Innerhalb eines Runs werden die Hilfsaufrufe an ein Modell, die eine Capability
+über den gemeinsamen Weg der Plattform macht, genauso geprüft:
+
+- ein Tool-Aufruf-Prüfer, der einmal pro Aufruf fragt;
+- der Freigabe-Reviewer und ein Run-Reviewer;
+- die Abschlussprüfung und eine Systemerinnerung;
+- eine Zusammenfassung eines Tool-Ergebnisses und eine der Kompaktierung;
+- die Abfrageerweiterung und Filterableitung einer Wissenssuche.
+
+Gleichzeitige halten ihre geschätzten Kosten, bis sie fertig sind. Nahe an einem
+Cap kommen sie nacheinander dran, sodass benachbarte Tool-Aufrufe ihn zusammen um
+höchstens eine Anfrage überschreiten statt um eine je Aufruf.
+
+Ein Aufruf, der länger als das Timeout seiner Anfrage auf Platz wartet, wird
+übersprungen wie bei einem erschöpften Budget.
+
+Bild-, Video- und Sprach-Tools sowie die Sitzung eines Coding-Agenten in einer
+Sandbox halten ihre Kosten genauso, warten aber nie: Sie laufen minutenlang,
+daher wird nahe an einem Cap ein Aufruf, der neben den laufenden keinen Platz
+hat, sofort abgelehnt. Ein Video- oder Sprachclip hält seinen Preis, der vor der
+Erstellung bekannt ist; ein Bild und eine Coding-Sitzung halten die größte
+Anfrage, die der Run bisher gebucht hat.
+
+Der Browser führt eine Browsing-Aufgabe nach der anderen aus und prüft jeden
+Schritt, bevor er gesendet wird. Ein entfernter A2A-Agent und ein Coding-Agent
+auf dem eigenen Computer der Person werden über ihre eigenen Konten abgerechnet,
+nicht über den Run: Sie buchen einen Eintrag ohne Preis, der die Kosten des Runs
+als Untergrenze kennzeichnet, und geben nichts aus, was ein Cap zählt. Ein
+solcher Eintrag blockiert die nächste bepreiste Anfrage des Agenten nicht: Diese
+Anfrage kann weiter gegen die Ausgaben geprüft werden, die das Cap zählt. Ein
+lokaler Agent, der mit einem Schlüssel aus dem Vault der Organisation läuft, zählt
+dagegen: Niemand weiß, was er gekostet hat, also wird die nächste Anfrage unter
+einem Dollar-Cap abgelehnt.
 
 Der Guard ist ein harter Stopp für einen Run, der die Ausgaben _sieht_, und die
 eigenen Kosten eines Runs landen erst auf seiner Zeile, wenn er fertig ist.
@@ -754,17 +788,40 @@ passiert hat, an den er ging, denn das Proaktivitätsmodell hat keine eigenen
   genauso gelesen, also bleibt die Ablehnung eines Eingabe-Guardrails draußen,
   denn sie hat keine Antwort hinterlassen. Ein gesprochener Turn zeichnet kein
   Model auf, also bleibt er draußen, sobald sein Run weg ist.
+- Was eine Routine in ihren gemeinsamen Verlauf geschrieben hat, ist keine Bitte
+  der Person. Es wird dort und in einem davon verzweigten Chat ausgelassen. Was die
+  Person in diesem Chat ergänzt, wird gelesen. Drei Arten von Chats gelten weiterhin
+  als eigene Chats der Person
+  ([#4537](https://github.com/vstorm-co/agenticos/issues/4537)): ein Chat, den
+  eine Routine für eine Ausführung oder ein API-Schlüssel geöffnet hat, sobald sein
+  Run gelöscht ist; ein davon verzweigter Chat sofort; und ein vom gemeinsamen Verlauf
+  verzweigter Chat, sobald dieser Verlauf gelöscht ist.
 
-Routinen-Prompts werden mit der festgelegten Agent-Version, der Version der
-benannten Umgebung oder der aktuellen Agent-Version geprüft, wie beim Start
-der Routine. Ein fehlendes Ziel oder eine unlesbare Spec wird ausgelassen, ebenso
-eine Routine, deren letzter Lauf abgelehnt wurde. Eine bereits gestartete Routine,
-deren letzter Run durch die Aufbewahrung gelöscht wurde, wird ebenfalls ausgelassen:
-Ein unbekanntes Ergebnis kann eine Ablehnung nicht aufheben.
+Der Job liest auch die Routinen, die eine Person sehen kann: ihre eigenen und die
+anderer Personen. Er prüft jeden Prompt mit der festgelegten Agent-Version, der
+Version der benannten Umgebung oder der aktuellen Agent-Version, wie beim Start
+der Routine.
 
-Ein Prompt, den ein Guardrail geschwärzt hat, passiert, und der Job liest ihn so,
-wie er gespeichert ist, also ungeschwärzt
-([#2655](https://github.com/vstorm-co/agenticos/issues/2655)).
+Besteht ein Prompt die Prüfung nicht, bekommt der Job die Routine ohne ihn. Name
+und Zeitplan oder Ereignis bleiben, damit er dieselbe Routine nicht noch einmal
+vorschlägt. Der Prompt wird auch ausgelassen, wenn das Ziel fehlt, der Spec
+unlesbar ist oder der letzte Lauf der Routine abgelehnt wurde, und wenn der letzte
+Run einer bereits gestarteten Routine durch die Aufbewahrung gelöscht wurde: Ein
+unbekanntes Ergebnis kann eine Ablehnung nicht aufheben.
+
+Eine [Aufgabe](virtual-tables.md#durable-tasks), die einen Agent nennt, wird genauso
+geprüft: mit der Agent-Version, die sie zuletzt bekommen hat, oder, wenn das nirgends
+festgehalten ist, mit der aktuellen Version des Agents. Besteht ihr Text die Prüfung
+nicht, bekommt der Job ihren Status und ihre Termine ohne Titel und Beschreibung und
+den Fund dazu im Posteingang ohne Titel. Dasselbe gilt, wenn der Agent gelöscht oder
+nie veröffentlicht wurde. Ein Fund zu einer gelöschten Aufgabe behält seinen Titel nur,
+solange festgehalten ist, dass ein Agent die Aufgabe angenommen hat.
+
+Was ein Guardrail in einer Chat-Nachricht, im Prompt einer Routine oder in einer
+solchen Aufgabe schwärzt, ist auch für den Job geschwärzt und damit auch in den
+Zitaten, die er zu einem Vorschlag speichert. Eine Nachricht von vor Version 1.74.0
+hat keine geschwärzte Kopie: In einem verzweigten Chat und wenn die Aufbewahrung
+ihren Run gelöscht hat, liest der Job sie so, wie sie gespeichert ist.
 
 Darüber hinaus begrenzt das **Limit für Arbeit aus eigener Initiative** der
 Organisation die Runs jeder Person in einem Kalendermonat - standardmäßig 1 $,
@@ -1100,7 +1157,7 @@ Ausführungen.
 | `daily_briefing` | Der nächtliche Blick auf die Woche jeder Person und das daraus gebaute Briefing | Im Tab Proaktivität: dasselbe Modell und Limit, hier nur lesbar |
 | `memory_maintenance` | Liest eine abgeschlossene zugelassene Runde einmal und hält die dauerhaften Fakten, Vorlieben und Entscheidungen darin als [Claims](reference/capabilities.md#memory-claims) fest | Hier: ein Schalter, ein Modell und ein eigenes Monatsbudget |
 
-Daily briefing liest den aktuellen persönlichen Profilspeicher, den Speicher der Person mit dem Standardagenten und ältere Notizen. Vorschläge für Routinen und Agenten brauchen Belege aus mehreren Unterhaltungen oder Tagen und werden mit früheren Vorschlägen und vorhandenen Routinen verglichen. Memory maintenance gleicht aktuelle Einträge im Bereich der Quellunterhaltung ab und verlangt vor dem Speichern ein Zitat aus einer Nutzernachricht.
+Daily briefing liest den aktuellen persönlichen Profilspeicher, den Speicher der Person mit dem Standardagenten und ältere Notizen. Vorschläge für Routinen und Agenten brauchen Belege aus mehreren Unterhaltungen oder Tagen und werden mit früheren Vorschlägen und vorhandenen Routinen verglichen. Memory maintenance gleicht aktuelle Einträge im Bereich der Quellunterhaltung ab und verlangt vor dem Speichern ein Zitat aus einer Nutzernachricht. Eine Nachricht der Person liest sie so, wie der Eingabe-[Guardrail](reference/capabilities.md#guardrails) des Agents, an den sie ging, sie gelassen hat, und überspringt eine, die er abgelehnt hat.
 
 Die Gedächtnispflege benötigt den AgenticOS-Starter nicht. Ihr Run behält den Ursprungsagenten als Speicherreferenz und wird als `memory_maintenance` abgerechnet; ausgeführt werden nur die Extraktionsanweisungen der Plattform auf dem für die Rolle gewählten Modell. Entfernen oder Zurückziehen des Starters deaktiviert die Extraktion anderer veröffentlichter Agenten nicht.
 
@@ -1179,6 +1236,15 @@ statt nur im Bewertungsexport für App-Admins.
 
 Gezeigt wird der Kommentar einer **negativen** Bewertung, nie einer positiven,
 und der jüngste, wenn ein Turn mehr als einen Einwand auf sich zog.
+
+**Jede Frage nennt, wer sie gestellt hat**, aus denselben Daten wie **Asked by** in
+der Run-Liste: das Mitglied, das Kanalkonto mit dem Hinweis, dass niemand es
+verifiziert hat, oder einen anonymen Teilnehmer. „You“ steht nur über den eigenen
+Fragen des Lesers. Ein Abruf mit `for_model=true` lässt diese Namen weg, denn in
+einem Kanalkonto kann jeder einen beliebigen Namen eintragen. Wer `members:view`
+nicht hat, sieht keine Namen anderer Mitglieder: Über einer solchen Frage steht
+„Prompt“, und eine Reaktion zeigt, wie viele Personen sie hinterlassen haben, und
+nennt nur den Leser selbst.
 
 ### Was die Aggregate des Dashboards zeigen { #what-the-dashboards-aggregates-show }
 
@@ -1322,8 +1388,9 @@ wurde, und er trägt den Namen und die Notiz der entscheidenden Person, denn ein
 nackte UUID ist keine Spur der Verantwortlichkeit. Auf einer entschiedenen Zeile
 gibt es bewusst keine Bedienelemente.
 
-Wer `approvals:decide` nicht hat, liest nur die eigenen Plattform-Aufrufe, die
-jedes Mal fragen und noch warten, angemeldet als er selbst; `status` erweitert das
+Wer `approvals:decide` nicht hat, liest nur die wartenden Aufrufe, die er als Person
+des Runs beantworten darf, angemeldet als er selbst: die eigenen Plattform-Aufrufe,
+die jedes Mal fragen, und die Aufrufe über das eigene MCP-Konto; `status` erweitert das
 nicht. So erreicht der Aufruf einer Routine, die in keiner Unterhaltung gestellt
 wurde, ihre Person.
 
@@ -1658,6 +1725,12 @@ und der Organisation geprüft und auf dem Run gebucht, bepreist als das Modell d
 Reviewers. Ein wegen des Budgets abgelehnter Aufruf wird übersprungen, und ein
 Reviewer, der scheitert, wird geloggt; keines von beiden lässt den Run scheitern.
 Ein Agent ohne Reviewer macht keine zusätzlichen Modellaufrufe.
+
+Das Modell eines Reviewers erhält die Unterhaltung, daher binden seine Ziele den
+[privaten Verlauf](console.md#chat) des Runs wie das Modell des Agents: Zieht sein
+Profil auf einen anderen Endpunkt, eine andere Verbindung oder einen anderen
+Fallback um, baut der nächste Turn auf dem sichtbaren Chat auf, und ein wartender
+Run muss neu beginnen.
 
 ### Code-Modus { #code-mode }
 
@@ -2004,7 +2077,11 @@ Fünf Eigenschaften, die man kennen sollte:
   ändern ist. Was aufhört, ist ein Agent, dessen Betreiber um eine Freigabe bat,
   um die nie jemand gebeten wurde.
 - **Ein geparkter Aufruf kann nennen, wofür seine IDs stehen.** Ein Tool kann
-  seinen eigenen Aufruf beschreiben: die Schreibvorgänge in Tabellen nennen den Namen der Tabelle.
+  seinen eigenen Aufruf beschreiben: die Schreibvorgänge in Tabellen nennen den Namen der Tabelle,
+  und ein Upload mit HTTP files nennt den Namen der Datei und die Adresse, an die die
+  Einstellungen des Agents sie senden, etwa „Send report.pdf to
+  https://files.example.com/upload“. Die Nachricht in einer Chat-App und die Mitteilung der
+  Desktop-App nennen dasselbe.
   Ein Datensatz wird nie genannt, denn das Label eines Datensatzes ist der Text
   einer seiner Zellen, und die Freigabe bewahrt es auf. Die Namen werden als die
   Person des Runs aufgelöst, wenn der Aufruf parkt, sodass nichts genannt wird,
@@ -2043,6 +2120,10 @@ Die Freigabe-Warteschlange gehört der Organisation, aber manche Aufrufe zitiere
 Bittet ein Delegat um ein Tool mit Freigabepflicht, nennt die Chat-Karte ihn („Asked by …“), wie der Tab Approvals und die Run-Seite. Ein veröffentlichter Delegat verlinkt auf seinen Agenten, wenn die Person Agenten ansehen darf; ein Inline-Spezialist wird als solcher gekennzeichnet.
 
 Ein Plattform-Aufruf, der jedes Mal fragt - eine Verbesserung annehmen, einen Agent veröffentlichen, ein Mitglied einladen -, läuft mit den Plattform-Rechten der Person, für die sein Run handelt. Deshalb gibt ihn nur diese Person frei, angemeldet als sie selbst: kein anderes Mitglied mit `approvals:decide`, kein API-Schlüssel, auch nicht ihr eigener, und kein Administrator per Impersonierung. Wer `approvals:decide` hat, kann ihn weiterhin ablehnen. Die Person braucht dafür keine Berechtigung außer dieser Person zu sein, also gibt ein Builder oder ein Member die Karte des Architect im eigenen Chat frei und setzt den Run dort fort. Nur sie kann einen Run nach einem freigegebenen Plattform-Aufruf fortsetzen.
+
+**Ein Aufruf über das eigene MCP-Konto der Person.** Ein Agent mit persönlichen MCP-Konten ruft einen externen Server mit dem Konto der Person auf, für die sein Run handelt. Einen solchen Aufruf gibt diese Person frei oder lehnt ihn ab, angemeldet als sie selbst und ohne `approvals:decide`: Ein Member beantwortet ihn im eigenen Chat, im Posteingang oder in der Warteschlange und setzt den Run dort fort. Ein anderes Mitglied ohne diese Berechtigung, ein API-Schlüssel und ein Administrator per Impersonierung können das nicht. Anders als bei einem Plattform-Aufruf, der jedes Mal fragt, kann jeder mit `approvals:decide` ihn weiterhin freigeben und ablehnen. Für einen Aufruf über eine Verbindung der Organisation gilt weiter die Regel der Warteschlange.
+
+Darüber entscheidet der Schalter `members_approve_own_accounts` der Organisation. Er ist standardmäßig aktiv und steht bei den anderen Freigabe-Schaltern auf der Mitgliederseite der Organisation. Ihn zu ändern erfordert `approvals:decide` und wird im Audit-Log als `organization.own_account_approvals_changed` festgehalten. Das Ausschalten gibt auch bereits wartende Aufrufe an `approvals:decide` zurück; das Einschalten gilt für Aufrufe, die ab dann entstehen. Ein Sprachanruf, eine Aktion auf der Seite einer MCP App, der eigene MCP-Schritt eines Workflows und das Konto einer nativen Integration warten weiterhin auf jemanden mit `approvals:decide`, ebenso der Verzicht auf alle Freigaben eines Chats.
 
 Die Karte eines solchen Aufrufs sagt mit Namen, was er tut, gelesen als die Person des Runs, wenn er parkt: der Agent, der Versuch und sein Urteil, der Skill-Fork oder die Agenten, die eine Skill-Änderung verschiebt, das Dataset, auf dem ein Eval läuft, und der genannte Preis. Übernommen wird nur der Versuch, den die Karte nennt. Die rohen Argumente bleiben unter Details, und ein Aufruf, dessen Datensätze die Person nicht lesen kann, zeigt nur diese.
 
@@ -2207,7 +2288,7 @@ Der MCP-Server der Plattform listet mit `list_pending_approvals`, was wartet, un
 entscheidet einen Eintrag mit `decide_approval`. Eine Verbindung mit dem eigenen
 Schlüssel oder der Anmeldung einer Person entscheidet genau so, wie diese Person es
 in der Konsole könnte: Sie braucht `approvals:decide`, außer für den eigenen
-Plattformaufruf, und die Entscheidung samt Audit-Eintrag ist dieselbe.
+Plattformaufruf oder einen Aufruf über das eigene MCP-Konto, und die Entscheidung samt Audit-Eintrag ist dieselbe.
 
 Der eigene Lauf eines Agenten entscheidet nie. Sein Zugang wird unabhängig von
 seinen Berechtigungen abgewiesen, mit dem Link zur Warteschlange, also listet ein
@@ -2768,7 +2849,7 @@ Das Publikum wird also nach der Berechtigung aufgeteilt, statt darauf beschnitte
 | Empfänger hält | Bekommt |
 | --- | --- |
 | `approvals:decide` | die Anfrage, mit dem Link zur Queue, wessen Run es ist, und für bis zu drei Aufrufe, was jeder tut, mit Auszügen seiner Argumente ([was zitiert wird](data-protection.md#outside-the-database)) |
-| nichts, ist aber die Person des Runs, und unter den Aufrufen ist ihr eigener Plattform-Aufruf, der jedes Mal fragt | die Anfrage, mit denselben Angaben und einem Link zur Unterhaltung, in der danach gefragt wurde, oder zu ihrem Posteingang für einen Run ohne Unterhaltung, solange dieser Aufruf wartet |
+| nichts, ist aber die Person des Runs, und unter den Aufrufen ist ihr eigener Plattform-Aufruf, der jedes Mal fragt, oder einer über ihr eigenes MCP-Konto | die Anfrage, mit denselben Angaben und einem Link zur Unterhaltung, in der danach gefragt wurde, oder zu ihrem Posteingang für einen Run ohne Unterhaltung, solange dieser Aufruf wartet |
 | irgendetwas Geringeres | die _Tatsache_: Der Run ist angehalten, nicht gescheitert, antworten muss jemand, der über Freigaben entscheiden darf, und von ihnen wird nichts verlangt. Sie nennt, was jeder Aufruf tut, sein Werkzeug und sein Konto, nie seine Argumente oder wessen Run es ist |
 
 Zu beschneiden würde stattdessen die eine Person, die definitiv auf den Run

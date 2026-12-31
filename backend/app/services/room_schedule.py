@@ -112,6 +112,11 @@ class RoomScheduleService:
             # Out of the organization, and so of its rooms: nobody is left to tell.
             await room_schedule_repo.remove(self.db, post)
             return
+        if not await organization_repo.rooms_enabled(self.db, post.organization_id):
+            # Rooms are off for the organization, so the room is not gone: say that,
+            # and the author can schedule the message again once Rooms are back on.
+            await room_schedule_repo.refuse(self.db, post, "Rooms were disabled when this was due")
+            return
         refs = [MentionRequest(kind="member", id=str(one)) for one in post.mentioned_ids]
         mentions = ConversationMentionService(self.db)
         try:

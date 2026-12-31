@@ -132,6 +132,11 @@ mit `approvals:decide` können ihn ablehnen, und ein API-Schlüssel oder eine Si
 per Impersonierung kann ihn nicht freigeben. Die Warteschlange zeigt bei so einem
 Aufruf, wer ihn freigeben kann.
 
+Auch einen Aufruf über das eigene MCP-Konto gibt die Person selbst frei oder lehnt ihn
+ab, ohne diese Berechtigung, solange `members_approve_own_accounts` in der Organisation
+aktiv ist, wie es standardmäßig der Fall ist. Einen solchen Aufruf kann auch jeder mit
+`approvals:decide` freigeben. Siehe [Governance](governance.md#approvals).
+
 Ohne `approvals:decide` listet die Warteschlange nur die eigenen solchen Aufrufe der Person, die auch ihr Posteingang zeigt, sodass der Aufruf einer
 Routine sie erreicht, obwohl er in keiner Unterhaltung gestellt wurde.
 

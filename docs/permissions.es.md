@@ -133,6 +133,11 @@ otra persona con `approvals:decide` puede rechazarla, y ni una clave de API ni u
 sesión mediante suplantación pueden aprobarla. La cola indica en esa llamada quién
 puede aprobarla.
 
+La persona también aprueba o rechaza, sin ese permiso, una llamada mediante su propia
+cuenta MCP mientras la organización tenga activado `members_approve_own_accounts`, como
+ocurre por defecto. Quien tiene `approvals:decide` también puede aprobar esa llamada.
+Consulta [gobernanza](governance.md#approvals).
+
 Sin `approvals:decide`, la cola solo lista esas llamadas propias de
 la persona, que también muestra su bandeja de entrada, así que la llamada de una
 rutina le llega aunque no se pidiera en ninguna conversación.

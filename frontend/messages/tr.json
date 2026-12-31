@@ -4120,6 +4120,10 @@
       "moreUploads": "Yükleme kuyruğunda {count, plural, one {# dosya daha} other {# dosya daha}}",
       "indexDocument": "Dizine ekle",
       "retryDocument": "Yeniden dene",
+      "ingestionStage": "{stage, select, waiting {Başlatılmayı bekliyor} reading_pages {Sayfalar okunuyor} describing_pictures {Görseller açıklanıyor} indexing {Dizine ekleniyor} other {Dosya ayrıştırılıyor}}",
+      "ingestionCount": "{step}, {total, number} öğeden {completed, number} tanesi ({fraction, number, percent})",
+      "ingestionLastProgress": "Son ilerleme zamanı {date}",
+      "ingestionMayBeStuck": "İşlem takılmış olabilir",
       "missingPictures": "Eksik resim açıklamaları",
       "indexDocumentNamed": "{name} dosyasını dizine ekle",
       "retryPictures": "Eksik açıklamaları yeniden dene",
@@ -4688,7 +4692,11 @@
       "mattermostPluginOrganization": "Kuruluş kimliği: <code>{id}</code>",
       "mattermostPluginInstructions": "Eklenti ve kurulum talimatları",
       "mattermostPluginFinishHint": "Mattermost bağlantısından sonra buradaki kanalları yenileyin. Sohbetten önce herkes kendi AgenticOS hesabını bağlamalıdır.",
-      "mattermostPluginRefresh": "Kanalları yenile"
+      "mattermostPluginRefresh": "Kanalları yenile",
+      "botTokenHintZalo": "Bir bot oluşturduğunuzda Zalo Bot Creator'ın size Zalo üzerinden gönderdiği token. Kaydettikten sonra botun ayarlarını açın ve webhook'u kaydedin.",
+      "zaloWebhookHint": "Zalo, mesajları bu kurulumun herkese açık adresine iletir. Bot kaydedildikten sonra ve token her değiştiğinde webhook'u kaydedin. Zalo adresi hemen sınar: güvenlik duvarı veya CDN isteklerine izin vermelidir.",
+      "zaloRegisterWebhook": "Zalo webhook'unu kaydet",
+      "webhookRegistered": "Webhook kaydedildi"
     },
     "agents": {
       "shippedUpdate": {
@@ -4700,7 +4708,7 @@
         "draft": "Taslak",
         "published": "Yayımlanan"
       },
-      "voiceUnreportedTokenUsage": "Bu sağlayıcı token ücretlerini bildirmez. Harcama bütçesi olan aramalar başlatılamaz; kaydedilen ses maliyeti bir alt sınırdır.",
+      "voiceUnreportedTokenUsage": "Bu sağlayıcı token ücretlerini bildirmez. Harcama bütçesi olan aramalar başlatılamaz. Yalnızca ses maliyeti kaydedilir; bu nedenle gerçek maliyet daha yüksek olabilir.",
       "agentAposSBehaviour": "Agentın davranış talimatları kodda değil, burada bulunur. Ne yapması, neyi reddetmesi ve nasıl kaynak göstermesi gerektiğini açıkça belirtin. Markdown kullanın; model yapıyı okur. Uzun bir promptun izlenebilmesi için başlıklar ve listeler önemlidir; önizleme de bu yapıyı görüntüleyebilmenizi sağlar.",
       "agentAposSOwn": "Bu agent’ın aylık harcama sınırı. Kuruluşun sınırı da ayrıca geçerlidir.",
       "agentCannotBePublished": "Bu agent henüz yayımlanamaz",
@@ -6097,6 +6105,8 @@
       "runRetry": "Başarısız adımdan yeniden dene",
       "runRetried": "Yeniden deneme başlatıldı",
       "runStepResolve": "Çözümle",
+      "runStepStop": "Agent'ı durdur",
+      "runStepStopping": "Agent durduruluyor…",
       "stepResolveTitle": "{step} adımını çözümle",
       "stepResolveMayHaveHappened": "{step} zaten gerçekleşmiş olabilir; yeniden çalıştırmak aynı işlemi iki kez yapabilir.",
       "stepResolveStoppedWaiting": "{step} beklemeyi bıraktı; artık onu uyandıracak bir şey yok.",
@@ -6357,7 +6367,7 @@
       "milliseconds": "{ms} ms",
       "model": "Model",
       "modelFilter": "Modele göre filtrele",
-      "modelRunHadNo": "Bu runın bir modelinin fiyatı belirtilmemiş; bu nedenle gösterilen tutar alt sınırdır.",
+      "modelRunHadNo": "Bu runın bir modelinin fiyatı belirtilmemiş; bu nedenle gerçek maliyet daha yüksek olabilir.",
       "toolArgsRepaired": "{count, plural, =1 {Yeniden denemek yerine bozuk argümanlı 1 araç çağrısı düzeltildi} other {Yeniden denemek yerine bozuk argümanlı # araç çağrısı düzeltildi}}",
       "cacheSplit": "Girdinin {read, number} kadarı provider önbelleğinden okundu, {write, number} kadarı önbelleğe yazıldı; bunlar ayrı fiyatlandırılır.",
       "modelSettings": "Model ayarları",
@@ -6431,6 +6441,7 @@
       "resumeFailed": "Run sürdürülemedi.",
       "resumeRun": "Sürdür",
       "runCouldNotBeRead": "Bu run okunamadı",
+      "runNeedsPermission": "Bir run’ı görüntülemek için bu hesapta bulunmayan runs:view izni gerekir. Kuruluş yöneticisinden yardım isteyin.",
       "runCount": "{count, plural, =1 {1 run} other {# run}}",
       "runDetail": "Run ayrıntıları",
       "runHistory2": "Run geçmişi",
@@ -6442,7 +6453,7 @@
       "settingPair": "{key} {value}",
       "showEveryAgent": "Tüm agentları göster",
       "showingTheNewestOf": "{shown, plural, =1 {Bu aralıkta kararı verilen toplam {total} kayıttan en yenisi gösteriliyor} other {Bu aralıkta kararı verilen toplam {total} kayıttan en yeni # tanesi gösteriliyor}}. Tüm kayıt için CSV’yi dışa aktarın.",
-      "someRunsCouldNotBePriced": "{count, plural, =1 {Bu aralıktaki 1 run fiyatlandırılamadı; bu nedenle aşağıdaki değerler alt sınırdır} other {Bu aralıktaki # run fiyatlandırılamadı; bu nedenle aşağıdaki değerler alt sınırdır}}",
+      "someRunsCouldNotBePriced": "{count, plural, =1 {Bu aralıktaki 1 run fiyatlandırılamadı; bu nedenle gerçek tutarlar aşağıdakilerden yüksek olabilir} other {Bu aralıktaki # run fiyatlandırılamadı; bu nedenle gerçek tutarlar aşağıdakilerden yüksek olabilir}}",
       "specialistHasNoAgent": "Kendi başına yayımlanmak yerine başka bir agentın içinde tanımlanmıştır; bu nedenle açılacak ayrı bir agent sayfası yoktur.",
       "spend": "Harcama",
       "spendCouldNotBeRead": "Harcama okunamadı",
@@ -6471,7 +6482,7 @@
       "surfaceTrigger": "Tetikleyici",
       "surfaceWeb": "Web",
       "systemPrompt": "Sistem promptu",
-      "theCostIsAFloor": "Bu runlardaki modellerden birinin fiyatı belirtilmemiş; bu nedenle agentın maliyeti en az bu kadardır.",
+      "theCostIsAFloor": "Bu runlardaki modellerden birinin fiyatı belirtilmemiş; bu nedenle bu agentın gerçek maliyeti daha yüksek olabilir.",
       "theMoneyWasStill": "Para yine de harcandı. Başarısız olan sayaç değil, rapordur.",
       "theRunNamedIn": "Bu bağlantıda belirtilen run bu kuruluşta yok veya silinmiş.",
       "theseRunsHappenedThe": "Runlar yine de gerçekleşti. Başarısız olan kayıt değil, listedir.",
@@ -6488,7 +6499,7 @@
       "turnSystem": "Sistem",
       "turnUser": "Siz",
       "turnsInRun": "{count, plural, =1 {1 tur} other {# tur}}",
-      "unpricedRuns": "Bu satırdaki {count, plural, =1 {1 run} other {# run}} fiyatlandırılamadı; maliyet en az belirtilen kadardır.",
+      "unpricedRuns": "Bu tutardaki {count, plural, =1 {1 run} other {# run}} fiyatlandırılamadı; gerçek tutar daha yüksek olabilir.",
       "version": "sürüm",
       "versionFilter": "Sürüme göre filtrele",
       "versionStripCouldNot": "Sürüme göre özet okunamadı",
@@ -6621,7 +6632,8 @@
         "agentRuns": "Ajan çalıştırmaları",
         "context_summary": "Konuşma özeti",
         "accounting": "Özet maliyeti çalıştırmaya dahildir. Çizgi, kullanım veya fiyatın bilinmediğini gösterir."
-      }
+      },
+      "surfaceZalo": "Zalo"
     },
     "adminSettingsLayout": {
       "title": "Dağıtım ayarları",
@@ -7830,6 +7842,20 @@
         "description": "Bu yeteneğin kullanabileceği kuruluş hesapları. Birden fazla hesap varsa ve istek belirsizse aracı hangi hesabın kullanılacağını sorar."
       }
     },
+    "http_files": {
+      "download_folder": {
+        "title": "İndirme klasörü",
+        "description": "Eğik çizgiyle biten HTTPS klasör adresi. Yalnızca bu klasördeki dosyalar istenebilir."
+      },
+      "upload_url": {
+        "title": "Yükleme adresi",
+        "description": "Multipart dosya kabul eden sabit HTTPS adresi. Yüklemeleri kapatmak için boş bırakın."
+      },
+      "scheme": {
+        "title": "Yetkilendirme şeması",
+        "description": "HTTP kimlik bilgisinde saklanan token'ın ön eki."
+      }
+    },
     "google_drive": {
       "account": {
         "title": "Hesap sahibi",
@@ -8634,6 +8660,14 @@
       "example2": "Bir değişiklik hazırlayın ve onay isteyin",
       "needs": "Gerekli ürün izinleriyle Vault üzerinden bağlanmış bir hesap.",
       "never": "Başka bir kişinin hesabını okumaz; yazma işlemleri onay gerektirir."
+    },
+    "http_files": {
+      "name": "HTTP dosyaları",
+      "does": "Dosyaları seçili projenin sandbox'ına indirir ve onaylanan sonuçları sabit bir HTTPS adresine gönderir.",
+      "example1": "İncelemek için bir çizim indir",
+      "example2": "İncelenen dosyayı onaya gönder",
+      "needs": "Sandbox'ı olan seçili bir proje ve kasadan bir HTTP kimlik bilgisi.",
+      "never": "Kimlik bilgisi sandbox'a hiçbir zaman girmez. Sohbet Her şeye izin ver olarak ayarlanmadıkça yüklemeler onay ister."
     },
     "google_drive": {
       "name": "Google Drive",
@@ -10002,6 +10036,7 @@
       "summary": "Agentlarınız bu dönemde <b>{runs, plural, =0 {hiç çalışmadı} =1 {1 kez çalıştı} other {# kez çalıştı}}</b>. {waiting, plural, =0 {Sizden yanıt bekleyen yok.} =1 {Sizden yanıt bekleyen <b>1 çağrı</b> var.} other {Sizden yanıt bekleyen <b># çağrı</b> var.}}",
       "ran": "Agentlarınız bu dönemde <b>{runs, plural, =0 {hiç çalışmadı} =1 {1 kez çalıştı} other {# kez çalıştı}}</b>.",
       "nothingWaiting": "Sizden yanıt bekleyen bir şey yok.",
+      "runsWaiting": "{count, plural, other {Runlarınızdan # tanesi}} birinin kararını bekliyor.",
       "waitingOn": "<b>{items}</b> var.",
       "help": "Gününüze tek bakışta: ajanlarınızın yaptıkları, sizi bekleyenler ve kurulması kalanlar. Sekmeler kendi işiniz, kuruluş ve dağıtım arasında geçiş yapar."
     },
@@ -10288,7 +10323,7 @@
           "description": "Herhangi bir agent çalıştırın; yalnızca sizin görebileceğiniz geçmiş burada görünür.",
           "title": "Henüz runınız yok"
         },
-        "pending": "Runlarınızdan {count} tanesi birinin kararını bekliyor",
+        "pending": "{count, plural, other {Runlarınızdan # tanesi}} birinin kararını bekliyor",
         "title": "Etkinliğiniz",
         "unit": "bu dönemde sizin çalıştırdığınız runlar",
         "description": "Kendi runlarınız ve karar bekleyenler."
@@ -10508,7 +10543,8 @@
           "workflow": "Workflow",
           "follow_ups": "Takip mesajları",
           "proactive": "Proaktif",
-          "table": "Tablo"
+          "table": "Tablo",
+          "zalo": "Zalo"
         },
         "title": "Runların başlangıç noktaları",
         "description": "Runların nereden geldiği: web sohbeti, API ve kanallar.",
@@ -10603,7 +10639,8 @@
           "email": "Email",
           "imessage": "iMessage",
           "discord": "Discord",
-          "matrix": "Matrix"
+          "matrix": "Matrix",
+          "zalo": "Zalo"
         },
         "webhook": "dinliyor",
         "polling": "düzenli sorguluyor",
@@ -11756,6 +11793,10 @@
         "title": "Paylaşılan sayfalarda AgenticOS",
         "body": "Herkese açık uygulama, pano ve raporlarda yüzen bir AgenticOS rozeti ve GitHub bağlantısı; paylaşılan konuşmaların altında aynı rozeti gösterin."
       },
+      "org-rooms": {
+        "title": "Odalar",
+        "body": "Kuruluşun tamamı için odaları, Global'i ve doğrudan mesajları açın veya kapatın."
+      },
       "org-public-live-data": {
         "title": "Herkese açık sayfalardaki canlı veriler",
         "body": "Herkese açık bağlantıların ve embed’lerin tablo verilerini hesapsız kişilere gösterip gösteremeyeceğini belirleyin. Varsayılan olarak kapalıdır; her sayfanın sahibinin yine de kendi sayfasını onaylaması gerekir."
@@ -12696,7 +12737,7 @@
     "thoughtAboutIt": "Üzerinde düşündü",
     "title": "Chat",
     "tokensDetail": "{input, number} input · {output, number} output token",
-    "tokensDetailPartial": "{input, number} input · {output, number} output token - alt sınırdır; bu run'daki bazı modellerin fiyatı bilinmiyor",
+    "tokensDetailPartial": "{input, number} input · {output, number} output token. Gerçek maliyet daha yüksek olabilir: bu run'daki bazı modellerin fiyatı bilinmiyor",
     "tokensWithCache": "{detail} - input'un {read, number} kadarı cache'ten okundu, {write, number} kadarı cache'e yazıldı",
     "toolApprovalRequired": "Tool onayı gerekiyor",
     "draftProposalTitle": "Yeni Agent taslağı",
@@ -12968,6 +13009,7 @@
       "approveUpdateRecord": "{table} tablosundaki kaydı değiştir",
       "approveCorrectMemory": "“{before}” ifadesini “{after}” olarak düzelt",
       "approveShareMemory": "{audience, select, organization {Tüm kuruluşla} other {Projeyle}} paylaş: “{claim}”",
+      "approveUploadFile": "{file} dosyasını {destination} adresine gönder",
       "approveUpsertRecord": "{table} tablosunda kayıt oluştur veya güncelle",
       "recordsChecking": "Kayıt aranıyor",
       "recordsCreating": "Kayıt ekleniyor",
@@ -13068,7 +13110,7 @@
       "threadTotal": "{cost}",
       "threadTotalDetail": "Bu konuşma boyunca ücretlendirilen {input, number} input · {output, number} output",
       "threadTotalPartial": "≥ {cost}",
-      "threadTotalPartialDetail": "Bu konuşma boyunca ücretlendirilen {input, number} input · {output, number} output - alt sınırdır; bazı modellerin fiyatı yok",
+      "threadTotalPartialDetail": "Bu konuşma boyunca ücretlendirilen {input, number} input · {output, number} output. Gerçek maliyet daha yüksek olabilir: bazı modellerin fiyatı yok",
       "unmeasured": "kullanımda - bu host bir değer bildirmedi",
       "workspace": "Workspace",
       "workspaceUsed": "Kullanılan workspace",
@@ -13105,6 +13147,7 @@
       "jumpTo": "{author} tarafından gönderilen mesaja git",
       "you": "Siz",
       "formerMember": "Eski bir üye",
+      "someone": "Bu sohbetten biri",
       "agent": "Agent",
       "empty": "Bu mesajda metin yok"
     },
@@ -13150,7 +13193,7 @@
       "today": "Bugün",
       "yesterday": "Dün"
     },
-    "exactCostPartial": "{cost} - alt sınırdır; bu turdaki bazı modellerin fiyatı yok",
+    "exactCostPartial": "{cost} - gerçek maliyet daha yüksek olabilir: bu turdaki bazı modellerin fiyatı yok",
     "sendNow": "Şimdi gönder",
     "sendNowHint": "Yanıt sonrasını beklemek yerine şu anda çalışan göreve gönder",
     "sendNowNotWithFiles": "Dosya içeren mesaj için yanıt beklenir",
@@ -13331,6 +13374,8 @@
         "keptBody": "{duration} uzunluğundaki kaydınız yeniden deneyene veya silene kadar saklanır.",
         "notSetUpTitle": "Dikte ayarlanmamış.",
         "notSetUpBody": "Bu Agent'ın speech-to-text provider'ında artık kullanılabilir key yok.",
+        "notJson": "<strong>Dikte doğru ayarlanmamış.</strong> Transkripsiyon server'ı, diktenin okuyabileceği bir biçimde yanıt vermedi. Bir kuruluş yöneticisinden transkripsiyon server'ını kontrol etmesini isteyin.",
+        "notJsonAdmin": "<strong>Dikte doğru ayarlanmamış.</strong> Transkripsiyon server'ı JSON ile yanıt vermedi. Bağlantının json istediğinden emin olun (API üzerinden ayarlanır) ve bağlantının adresini kontrol edin.",
         "speechDenied": "iOS ayarlarında bu uygulama için konuşma tanımaya izin verip tekrar deneyin."
       },
       "pill": "Dikte",
@@ -13756,6 +13801,7 @@
       "heading": "Ajanlar",
       "thinking": "Düşünüyor",
       "waitingApproval": "Onayını bekliyor",
+      "waitingOthers": "Başka biri onaylamalı",
       "waitingAnswer": "Sana bir sorusu var",
       "stopped": "Durdu",
       "done": "Yanıt hazır",
@@ -15160,6 +15206,9 @@
     "publicAttributionSaved": "Paylaşılan sayfa markalaması kaydedildi",
     "publicAttributionFailed": "Paylaşılan sayfa markalaması güncellenemedi",
     "publicLiveData": "Canlı verili herkese açık sayfalar",
+    "roomsDescription": "Üyelerin Global ve doğrudan mesajlar dahil olmak üzere odaları kullanmasına izin verin.",
+    "roomsSaved": "Oda ayarı kaydedildi.",
+    "roomsSaveFailed": "Oda ayarı kaydedilemedi.",
     "publicLiveDataDescription": "Herkese açık sayfaların tablo verilerini hesapsız kişilere gösterip gösteremeyeceği.",
     "publicLiveDataHint": "Varsayılan olarak kapalıdır. Açıldığında sayfanın sahibi onayladıktan sonra, herkese açık bağlantı ve embed’ler tablo verilerini gösterir. Kapatmak verileri her yerde gizler, ancak onayları saklar.",
     "publicLiveDataOn": "Herkese açık sayfalar artık canlı veri gösterebilir",
@@ -15242,6 +15291,12 @@
     "agentsPerChatCount": "{count, plural, other {# ajan}}",
     "agentsPerChatSaved": "Bir sohbette artık en fazla {count} ajan olabilir",
     "agentsPerChatFailed": "Bir sohbetteki ajan sayısı değiştirilemedi",
+    "ownAccountApprovals": "Üyeler kendi hesaplarının işlemlerini onaylar",
+    "ownAccountApprovalsDescription": "Bir kişinin, aracının kendi bağlı hesabı üzerinden yaptıklarını onaylayıp onaylayamayacağı.",
+    "ownAccountApprovalsHint": "Bu açıkken, birinin kişisel MCP hesabı üzerinden yapılan çağrıyı, onay kararı verme izni olmadan o kişi onaylar veya reddeder. Bu izne sahip olanlar yine yanıtlayabilir. Kapalıyken yalnızca onlar yanıtlayabilir. Varsayılan olarak açıktır.",
+    "ownAccountApprovalsAllowed": "Üyeler artık kendi hesaplarının işlemlerini onaylayabilir",
+    "ownAccountApprovalsForbidden": "Üyeler artık kendi hesaplarının işlemlerini onaylayamaz",
+    "ownAccountApprovalsFailed": "Kişisel hesap işlemlerini kimin onayladığı değiştirilemedi",
     "routineTrust": "Rutinler agent'larına güvenebilir",
     "routineTrustDescription": "Bir rutinin, oluşturan kişi yeniden incelemeden agent'ının gelecekteki araç ve kaynaklarını kullanıp kullanamayacağı.",
     "routineTrustHint": "Bu açıkken onay kararı verebilen biri, zamanlanmış bir rutinin agent'ını izlemesine izin verebilir: agent'ın daha sonra kazandığı organizasyon hesapları, araçlar ve kaynaklar yeni bir inceleme olmadan kullanılır. Kişisel hesaplar yine de inceleme gerektirir ve erişim genişlediğinde oluşturan kişiye bildirim gider. Varsayılan olarak açık.",
@@ -30067,6 +30122,7 @@
     "calendarMeetings": "Takvimimdeki toplantıları göster"
   },
   "rooms": {
+    "disabled": "Bu kuruluşta odalar devre dışı.",
     "mute": "Bildirimleri sessize al",
     "unmute": "Bildirimleri aç",
     "muted": "Bildirimler sessize alındı",
